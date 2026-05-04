@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.effect.DropShadow?>
+
+<VBox spacing="10" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="db.vehicleidentificationsystem.controllers.WorkshopController" style="-fx-background-color: #2c3e50;">
+
+    <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+
+    <!-- MENU BAR -->
+    <MenuBar>
+        <Menu text="File">
+            <MenuItem text="Logout" onAction="#handleLogout"/>
+            <MenuItem text="Exit" onAction="#handleExit"/>
+        </Menu>
+        <Menu text="Workshop">
+            <MenuItem text="Register Vehicle" onAction="#clearVehicleForm"/>
+            <MenuItem text="Add Service" onAction="#clearServiceForm"/>
+            <MenuItem text="All Service Records" onAction="#loadAllServiceRecords"/>
+        </Menu>
+        <Menu text="Help">
+            <MenuItem text="About" onAction="#handleAbout"/>
+        </Menu>
+    </MenuBar>
+
+    <Label text="Workshop Dashboard" style="-fx-text-fill: white; -fx-font-size: 24px; -fx-font-weight: bold;"/>
+
+    <TabPane>
+        <!-- TAB 1: Register Vehicle -->
+        <Tab text="Register Vehicle" closable="false">
+            <ScrollPane fitToWidth="true">
+                <VBox spacing="10">
+                    <padding><Insets top="10"/></padding>
+                    <GridPane hgap="10" vgap="10">
+                        <Label text="Registration:" GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
+                        <TextField fx:id="regField" GridPane.rowIndex="0" GridPane.columnIndex="1" promptText="ABC123"/>
+                        <Label text="Make:" GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
+                        <TextField fx:id="makeField" GridPane.rowIndex="1" GridPane.columnIndex="1" promptText="Toyota"/>
+                        <Label text="Model:" GridPane.rowIndex="2" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
+                        <TextField fx:id="modelField" GridPane.rowIndex="2" GridPane.columnIndex="1" promptText="Camry"/>
+                        <Label text="Year:" GridPane.rowIndex="3" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
+                        <TextField fx:id="yearField" GridPane.rowIndex="3" GridPane.columnIndex="1" promptText="2022"/>
+                        <Label text="Owner ID:" GridPane.rowIndex="4" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
+                        <TextField fx:id="ownerIdField" GridPane.rowIndex="4" GridPane.columnIndex="1" promptText="Optional"/>
+                    </GridPane>
+                    <Button text="Register Vehicle" onAction="#registerVehicle" style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                </VBox>
+            </ScrollPane>
+        </Tab>
+
+        <!-- TAB 2: Add Service Record -->
+        <Tab text="Add Service Record" closable="false">
+            <ScrollPane fitToWidth="true">
+                <VBox spacing="10">
+                    <padding><Insets top="10"/></padding>
+                    <GridPane hgap="10" vgap="10">
+                        <Label text="Select Vehicle:" GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
+                        <ComboBox fx:id="vehicleCombo" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="300" promptText="-- Select a Vehicle --"/>
+                        <Label text="Service Date:" GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
+                        <DatePicker fx:id="serviceDatePicker" GridPane.rowIndex="1" GridPane.columnIndex="1" promptText="YYYY-MM-DD"/>
+                        <Label text="Service Type:" GridPane.rowIndex="2" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
+                        <ComboBox fx:id="serviceTypeCombo" GridPane.rowIndex="2" GridPane.columnIndex="1" prefWidth="300" promptText="-- Select Service Type --"/>
+                        <Label text="Cost:" GridPane.rowIndex="3" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
+                        <TextField fx:id="costField" GridPane.rowIndex="3" GridPane.columnIndex="1" promptText="e.g., 5000"/>
+                        <Label text="Description:" GridPane.rowIndex="4" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
+                        <TextArea fx:id="descriptionArea" GridPane.rowIndex="4" GridPane.columnIndex="1" prefHeight="80" promptText="Enter service details..."/>
+                    </GridPane>
+                    <Button text="Add Service" onAction="#addService" style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                </VBox>
+            </ScrollPane>
+        </Tab>
+
+        <!-- TAB 3: Service History with SCROLLPANE around Table -->
+        <Tab text="Service History" closable="false">
+            <VBox spacing="10">
+                <padding><Insets top="10"/></padding>
+                <HBox spacing="10">
+                    <Label text="Filter by Vehicle:" style="-fx-text-fill: white;"/>
+                    <ComboBox fx:id="searchVehicleCombo" prefWidth="300" promptText="-- Select a Vehicle --"/>
+                    <Button text="Search" onAction="#searchServiceHistory" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                    <Button text="Show All" onAction="#loadAllServiceRecords" style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                </HBox>
+                <ScrollPane fitToWidth="true" prefHeight="500">
+                    <TableView fx:id="serviceHistoryTable" prefHeight="600" prefWidth="1000">
+                        <columns>
+                            <TableColumn fx:id="colServiceId" text="Service ID" prefWidth="80"/>
+                            <TableColumn fx:id="colServiceDate" text="Date" prefWidth="120"/>
+                            <TableColumn fx:id="colServiceType" text="Service Type" prefWidth="200"/>
+                            <TableColumn fx:id="colServiceDesc" text="Description" prefWidth="400"/>
+                            <TableColumn fx:id="colCost" text="Cost (Kes)" prefWidth="120"/>
+                        </columns>
+                    </TableView>
+                </ScrollPane>
+            </VBox>
+        </Tab>
+
+        <!-- TAB 4: Customer Queries with SCROLLPANE -->
+        <Tab text="Customer Queries" closable="false">
+            <VBox spacing="10">
+                <padding><Insets top="10"/></padding>
+                <ScrollPane fitToWidth="true" prefHeight="400">
+                    <TableView fx:id="queriesTable" prefHeight="500" prefWidth="1000">
+                        <columns>
+                            <TableColumn fx:id="colQueryId" text="Query ID" prefWidth="60"/>
+                            <TableColumn fx:id="colQueryCustomer" text="Customer" prefWidth="120"/>
+                            <TableColumn fx:id="colQueryVehicle" text="Vehicle" prefWidth="120"/>
+                            <TableColumn fx:id="colQueryDate" text="Date" prefWidth="100"/>
+                            <TableColumn fx:id="colQueryText" text="Question" prefWidth="300"/>
+                            <TableColumn fx:id="colQueryResponse" text="Response" prefWidth="300"/>
+                        </columns>
+                    </TableView>
+                </ScrollPane>
+                <HBox spacing="10">
+                    <TextArea fx:id="responseArea" promptText="Write response here..." prefHeight="80" prefWidth="800"/>
+                    <Button text="Send Response" onAction="#sendResponse" style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                </HBox>
+                <Button text="Refresh Queries" onAction="#loadQueries" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+            </VBox>
+        </Tab>
+
+        <!-- TAB 5: Workshop Stats with SCROLLPANE around Pagination -->
+        <Tab text="Workshop Stats" closable="false">
+            <VBox spacing="20">
+                <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+
+                <!-- PROGRESS INDICATORS -->
+                <Label text="Monthly Service Target" style="-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;"/>
+                <ProgressBar fx:id="progressBar" prefWidth="400" progress="0.0"/>
+                <ProgressIndicator fx:id="progressIndicator" progress="0.0"/>
+                <Button text="Start Progress" onAction="#startProgress" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+
+                <!-- SCROLLPANE around PAGINATION TABLE -->
+                <Label text="Service Records (Pagination - 5 per page)" style="-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;"/>
+                <ScrollPane fitToWidth="true" prefHeight="450">
+                    <Pagination fx:id="pagination" pageCount="5" maxPageIndicatorCount="5" prefHeight="420"/>
+                </ScrollPane>
+
+                <!-- VISUAL EFFECTS -->
+                <Label text="Visual Effects Demo" style="-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;"/>
+                <HBox spacing="20">
+                    <Button fx:id="shadowButton" text="DropShadow Effect" style="-fx-background-color: #9b59b6; -fx-text-fill: white; -fx-padding: 10; -fx-background-radius: 5;">
+                        <effect>
+                            <DropShadow radius="10" color="black" offsetX="3" offsetY="3"/>
+                        </effect>
+                    </Button>
+                    <Button fx:id="fadeButton" text="Fading Button" style="-fx-background-color: #e67e22; -fx-text-fill: white; -fx-padding: 10; -fx-background-radius: 5;"/>
+                </HBox>
+            </VBox>
+        </Tab>
+    </TabPane>
+
+    <Label fx:id="statusLabel" text="Ready" style="-fx-text-fill: #bdc3c7; -fx-font-size: 12px;"/>
+
+</VBox>

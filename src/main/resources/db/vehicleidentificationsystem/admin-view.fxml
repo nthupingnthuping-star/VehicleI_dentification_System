@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.effect.DropShadow?>
+
+<VBox spacing="10" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="db.vehicleidentificationsystem.controllers.AdminController" style="-fx-background-color: #2c3e50;">
+
+    <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+
+    <!-- MENU BAR -->
+    <MenuBar>
+        <Menu text="File">
+            <MenuItem text="Logout" onAction="#handleLogout"/>
+            <MenuItem text="Exit" onAction="#handleExit"/>
+        </Menu>
+        <Menu text="Admin">
+            <MenuItem text="Manage Users" onAction="#refreshUsers"/>
+            <MenuItem text="Refresh" onAction="#refreshUsers"/>
+        </Menu>
+        <Menu text="Help">
+            <MenuItem text="About" onAction="#handleAbout"/>
+        </Menu>
+    </MenuBar>
+
+    <Label text="Admin Dashboard" style="-fx-text-fill: white; -fx-font-size: 24px; -fx-font-weight: bold;"/>
+
+    <TabPane>
+        <!-- TAB 1: Manage Users with SCROLLPANE -->
+        <Tab text="Manage Users" closable="false">
+            <VBox spacing="10">
+                <padding><Insets top="10"/></padding>
+                <ScrollPane fitToWidth="true" prefHeight="500">
+                    <TableView fx:id="userTable" prefHeight="600" prefWidth="1000">
+                        <columns>
+                            <TableColumn fx:id="colUserId" text="User ID" prefWidth="80"/>
+                            <TableColumn fx:id="colUserName" text="Name" prefWidth="150"/>
+                            <TableColumn fx:id="colUserRole" text="Role" prefWidth="120"/>
+                            <TableColumn fx:id="colUserStatus" text="Status" prefWidth="100"/>
+                        </columns>
+                    </TableView>
+                </ScrollPane>
+                <Button text="Refresh" onAction="#refreshUsers" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 15;"/>
+            </VBox>
+        </Tab>
+
+        <!-- TAB 2: System Logs with SCROLLPANE -->
+        <Tab text="System Logs" closable="false">
+            <VBox spacing="10">
+                <padding><Insets top="10"/></padding>
+                <Label text="System Activity Logs" style="-fx-text-fill: white; -fx-font-size: 14px;"/>
+                <ScrollPane fitToWidth="true" prefHeight="500">
+                    <VBox fx:id="logContainer" spacing="5"/>
+                </ScrollPane>
+            </VBox>
+        </Tab>
+
+        <!-- TAB 3: Customer Queries with SCROLLPANE -->
+        <Tab text="Customer Queries" closable="false">
+            <VBox spacing="10">
+                <padding><Insets top="10"/></padding>
+                <ScrollPane fitToWidth="true" prefHeight="400">
+                    <TableView fx:id="queriesTable" prefHeight="500" prefWidth="1000">
+                        <columns>
+                            <TableColumn fx:id="colQueryId" text="Query ID" prefWidth="60"/>
+                            <TableColumn fx:id="colQueryCustomer" text="Customer" prefWidth="120"/>
+                            <TableColumn fx:id="colQueryVehicle" text="Vehicle" prefWidth="120"/>
+                            <TableColumn fx:id="colQueryDate" text="Date" prefWidth="100"/>
+                            <TableColumn fx:id="colQueryText" text="Question" prefWidth="300"/>
+                            <TableColumn fx:id="colQueryResponse" text="Response" prefWidth="300"/>
+                        </columns>
+                    </TableView>
+                </ScrollPane>
+                <HBox spacing="10">
+                    <TextArea fx:id="responseArea" promptText="Write response here..." prefHeight="80" prefWidth="800"/>
+                    <Button text="Send Response" onAction="#sendResponse" style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-padding: 8 15;"/>
+                </HBox>
+                <Button text="Refresh Queries" onAction="#loadQueries" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 15;"/>
+            </VBox>
+        </Tab>
+
+        <!-- TAB 4: System Statistics with PROGRESS + PAGINATION + EFFECTS -->
+        <Tab text="System Statistics" closable="false">
+            <VBox spacing="20">
+                <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+
+                <!-- PROGRESS INDICATORS -->
+                <Label text="User Engagement" style="-fx-text-fill: white; -fx-font-size: 14px;"/>
+                <ProgressBar fx:id="progressBar" prefWidth="400" progress="0.0"/>
+                <ProgressIndicator fx:id="progressIndicator" progress="0.0"/>
+                <Button text="Update Stats" onAction="#startProgress" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 15;"/>
+
+                <!-- PAGINATION -->
+                <Label text="Users (Pagination - 5 per page)" style="-fx-text-fill: white; -fx-font-size: 14px;"/>
+                <Pagination fx:id="pagination" pageCount="5" maxPageIndicatorCount="5" prefHeight="350"/>
+
+                <!-- VISUAL EFFECTS -->
+                <Label text="Visual Effects Demo" style="-fx-text-fill: white; -fx-font-size: 14px;"/>
+                <HBox spacing="20">
+                    <Button fx:id="shadowButton" text="DropShadow Effect" style="-fx-background-color: #9b59b6; -fx-text-fill: white; -fx-padding: 10;">
+                        <effect>
+                            <DropShadow radius="10" color="black" offsetX="3" offsetY="3"/>
+                        </effect>
+                    </Button>
+                    <Button fx:id="fadeButton" text="Fading Button" style="-fx-background-color: #e67e22; -fx-text-fill: white; -fx-padding: 10;"/>
+                </HBox>
+            </VBox>
+        </Tab>
+    </TabPane>
+
+    <Label fx:id="statusLabel" text="Ready" style="-fx-text-fill: #bdc3c7; -fx-font-size: 12px;"/>
+
+</VBox>

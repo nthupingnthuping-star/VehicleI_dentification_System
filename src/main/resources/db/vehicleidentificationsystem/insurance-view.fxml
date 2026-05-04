@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.effect.DropShadow?>
+
+<VBox spacing="10" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="db.vehicleidentificationsystem.controllers.InsuranceController" style="-fx-background-color: #2c3e50;">
+
+    <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+
+    <!-- MENU BAR -->
+    <MenuBar>
+        <Menu text="File">
+            <MenuItem text="Logout" onAction="#handleLogout"/>
+            <MenuItem text="Exit" onAction="#handleExit"/>
+        </Menu>
+        <Menu text="Insurance">
+            <MenuItem text="Add Policy" onAction="#clearPolicyForm"/>
+            <MenuItem text="Add Claim" onAction="#clearClaimForm"/>
+            <MenuItem text="View Policies" onAction="#loadPolicies"/>
+            <MenuItem text="View Claims" onAction="#loadClaims"/>
+        </Menu>
+        <Menu text="Help">
+            <MenuItem text="About" onAction="#handleAbout"/>
+        </Menu>
+    </MenuBar>
+
+    <Label text="Insurance Dashboard" style="-fx-text-fill: white; -fx-font-size: 24px; -fx-font-weight: bold;"/>
+
+    <TabPane>
+        <!-- TAB 1: Add Insurance Policy -->
+        <Tab text="Add Insurance Policy" closable="false">
+            <ScrollPane fitToWidth="true">
+                <VBox spacing="10">
+                    <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+                    <GridPane hgap="10" vgap="10">
+                        <Label text="Select Vehicle:" GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
+                        <ComboBox fx:id="policyVehicleCombo" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="300" promptText="-- Select a Vehicle --"/>
+
+                        <Label text="Insurance Company:" GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
+                        <TextField fx:id="insuranceCompanyField" GridPane.rowIndex="1" GridPane.columnIndex="1" promptText="e.g., Geico"/>
+
+                        <Label text="Policy Number:" GridPane.rowIndex="2" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
+                        <TextField fx:id="policyNumberField" GridPane.rowIndex="2" GridPane.columnIndex="1" promptText="POL-12345"/>
+
+                        <Label text="Start Date:" GridPane.rowIndex="3" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
+                        <DatePicker fx:id="startDatePicker" GridPane.rowIndex="3" GridPane.columnIndex="1" promptText="YYYY-MM-DD"/>
+
+                        <Label text="End Date:" GridPane.rowIndex="4" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
+                        <DatePicker fx:id="endDatePicker" GridPane.rowIndex="4" GridPane.columnIndex="1" promptText="YYYY-MM-DD"/>
+
+                        <Label text="Coverage Details:" GridPane.rowIndex="5" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
+                        <TextArea fx:id="coverageArea" GridPane.rowIndex="5" GridPane.columnIndex="1" prefHeight="80" promptText="Enter coverage details..."/>
+                    </GridPane>
+                    <Button text="Add Policy" onAction="#addPolicy" style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                </VBox>
+            </ScrollPane>
+        </Tab>
+
+        <!-- TAB 2: Active Policies -->
+        <Tab text="Active Policies" closable="false">
+            <VBox spacing="10">
+                <padding><Insets top="10"/></padding>
+                <ScrollPane fitToWidth="true" prefHeight="500">
+                    <TableView fx:id="policiesTable" prefHeight="600" prefWidth="1000">
+                        <columns>
+                            <TableColumn fx:id="colPolicyId" text="Policy ID" prefWidth="80"/>
+                            <TableColumn fx:id="colPolicyVehicleId" text="Vehicle ID" prefWidth="80"/>
+                            <TableColumn fx:id="colPolicyVehicleReg" text="Registration" prefWidth="120"/>
+                            <TableColumn fx:id="colInsuranceCompany" text="Insurance Company" prefWidth="150"/>
+                            <TableColumn fx:id="colPolicyNumber" text="Policy Number" prefWidth="150"/>
+                            <TableColumn fx:id="colStartDate" text="Start Date" prefWidth="100"/>
+                            <TableColumn fx:id="colEndDate" text="End Date" prefWidth="100"/>
+                        </columns>
+                    </TableView>
+                </ScrollPane>
+                <Button text="Refresh" onAction="#loadPolicies" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 15;"/>
+            </VBox>
+        </Tab>
+
+        <!-- TAB 3: Add Claim -->
+        <Tab text="Add Claim" closable="false">
+            <ScrollPane fitToWidth="true">
+                <VBox spacing="10">
+                    <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+                    <GridPane hgap="10" vgap="10">
+                        <Label text="Select Policy:" GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
+                        <ComboBox fx:id="claimPolicyCombo" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="300" promptText="-- Select a Policy --"/>
+
+                        <Label text="Claim Amount:" GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
+                        <TextField fx:id="claimAmountField" GridPane.rowIndex="1" GridPane.columnIndex="1" promptText="e.g., 5000"/>
+
+                        <Label text="Description:" GridPane.rowIndex="2" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
+                        <TextArea fx:id="claimDescriptionArea" GridPane.rowIndex="2" GridPane.columnIndex="1" prefHeight="80" promptText="Enter claim description..."/>
+                    </GridPane>
+                    <Button text="Add Claim" onAction="#addClaim" style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-padding: 8 15;"/>
+                </VBox>
+            </ScrollPane>
+        </Tab>
+
+        <!-- TAB 4: Claims with Action Buttons -->
+        <Tab text="Claims" closable="false">
+            <VBox spacing="10">
+                <padding><Insets top="10"/></padding>
+                <ScrollPane fitToWidth="true" prefHeight="450">
+                    <TableView fx:id="claimsTable" prefHeight="500" prefWidth="1000">
+                        <columns>
+                            <TableColumn fx:id="colClaimId" text="Claim ID" prefWidth="80"/>
+                            <TableColumn fx:id="colClaimPolicyId" text="Policy ID" prefWidth="80"/>
+                            <TableColumn fx:id="colClaimDescription" text="Description" prefWidth="250"/>
+                            <TableColumn fx:id="colClaimDate" text="Date" prefWidth="100"/>
+                            <TableColumn fx:id="colClaimAmount" text="Amount (Kes)" prefWidth="100"/>
+                            <TableColumn fx:id="colClaimStatus" text="Status" prefWidth="100"/>
+                        </columns>
+                    </TableView>
+                </ScrollPane>
+
+                <!-- Action Buttons for Claims -->
+                <HBox spacing="15" alignment="CENTER">
+                    <Button text="Refresh" onAction="#loadClaims" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 20; -fx-background-radius: 5;"/>
+                    <Button text="Approve" onAction="#approveClaim" style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-padding: 8 20; -fx-background-radius: 5;"/>
+                    <Button text="Reject" onAction="#rejectClaim" style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-padding: 8 20; -fx-background-radius: 5;"/>
+                </HBox>
+            </VBox>
+        </Tab>
+
+        <!-- TAB 5: Customer Queries -->
+        <Tab text="Customer Queries" closable="false">
+            <VBox spacing="10">
+                <padding><Insets top="10"/></padding>
+                <TableView fx:id="queriesTable" prefHeight="350">
+                    <columns>
+                        <TableColumn fx:id="colQueryId" text="Query ID" prefWidth="60"/>
+                        <TableColumn fx:id="colQueryCustomer" text="Customer" prefWidth="120"/>
+                        <TableColumn fx:id="colQueryVehicle" text="Vehicle" prefWidth="120"/>
+                        <TableColumn fx:id="colQueryDate" text="Date" prefWidth="100"/>
+                        <TableColumn fx:id="colQueryText" text="Question" prefWidth="300"/>
+                        <TableColumn fx:id="colQueryResponse" text="Response" prefWidth="300"/>
+                    </columns>
+                </TableView>
+                <HBox spacing="10">
+                    <TextArea fx:id="responseArea" promptText="Write response here..." prefHeight="80" prefWidth="800"/>
+                    <Button text="Send Response" onAction="#sendResponse" style="-fx-background-color: #2ecc71; -fx-text-fill: white;"/>
+                </HBox>
+                <Button text="Refresh Queries" onAction="#loadQueries" style="-fx-background-color: #3498db; -fx-text-fill: white;"/>
+            </VBox>
+        </Tab>
+
+        <!-- TAB 6: Dashboard Info -->
+        <Tab text="Dashboard Info" closable="false">
+            <VBox spacing="15">
+                <padding><Insets top="15" right="15" bottom="15" left="15"/></padding>
+
+                <Label text="Recent Insurance Policies (ScrollPane)" style="-fx-text-fill: white; -fx-font-size: 14px;"/>
+                <ScrollPane fitToWidth="true" prefHeight="250">
+                    <VBox fx:id="updatesContainer" spacing="5"/>
+                </ScrollPane>
+
+                <Label text="Policies (Pagination - 5 per page)" style="-fx-text-fill: white; -fx-font-size: 14px;"/>
+                <Pagination fx:id="pagination" pageCount="5" maxPageIndicatorCount="5" prefHeight="350"/>
+
+                <Label text="Annual Target Progress" style="-fx-text-fill: white; -fx-font-size: 14px;"/>
+                <ProgressBar fx:id="progressBar" prefWidth="400" progress="0.0"/>
+                <ProgressIndicator fx:id="progressIndicator" progress="0.0"/>
+                <Button text="Update Progress" onAction="#startProgress" style="-fx-background-color: #3498db; -fx-text-fill: white;"/>
+
+                <Label text="Visual Effects" style="-fx-text-fill: white; -fx-font-size: 14px;"/>
+                <HBox spacing="20">
+                    <Button fx:id="shadowButton" text="DropShadow Effect" style="-fx-background-color: #9b59b6; -fx-text-fill: white; -fx-padding: 10;">
+                        <effect>
+                            <DropShadow radius="10" color="black" offsetX="3" offsetY="3"/>
+                        </effect>
+                    </Button>
+                    <Button fx:id="fadeButton" text="Fading Button" style="-fx-background-color: #e67e22; -fx-text-fill: white; -fx-padding: 10;"/>
+                </HBox>
+            </VBox>
+        </Tab>
+    </TabPane>
+
+    <Label fx:id="statusLabel" text="Ready" style="-fx-text-fill: #bdc3c7; -fx-font-size: 12px;"/>
+
+</VBox>

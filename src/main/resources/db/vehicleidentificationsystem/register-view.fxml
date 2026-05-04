@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.text.Font?>
+
+<VBox spacing="20" alignment="CENTER" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="db.vehicleidentificationsystem.controllers.RegisterController" style="-fx-background-color: #2c3e50;">
+
+    <padding>
+        <Insets top="50" right="50" bottom="50" left="50"/>
+    </padding>
+
+    <Label text="Create New Account" style="-fx-text-fill: white; -fx-font-size: 28px; -fx-font-weight: bold;">
+        <font>
+            <Font name="Arial" size="28"/>
+        </font>
+    </Label>
+
+    <Label text="Register to access the system" style="-fx-text-fill: #bdc3c7; -fx-font-size: 16px;"/>
+
+    <VBox spacing="15" maxWidth="350">
+
+        <TextField fx:id="usernameField" promptText="Username" style="-fx-padding: 10; -fx-background-radius: 5;"/>
+
+        <PasswordField fx:id="passwordField" promptText="Password" style="-fx-padding: 10; -fx-background-radius: 5;"/>
+
+        <PasswordField fx:id="confirmPasswordField" promptText="Confirm Password" style="-fx-padding: 10; -fx-background-radius: 5;"/>
+
+        <ComboBox fx:id="roleComboBox" promptText="Select Role" style="-fx-padding: 5;"/>
+
+        <TextField fx:id="emailField" promptText="Email (Optional)" style="-fx-padding: 10; -fx-background-radius: 5;"/>
+
+        <TextField fx:id="phoneField" promptText="Phone (Optional)" style="-fx-padding: 10; -fx-background-radius: 5;"/>
+
+        <Button fx:id="registerButton" text="Register" onAction="#handleRegister" style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-padding: 10; -fx-font-size: 14px; -fx-background-radius: 5;"/>
+
+        <Button fx:id="backToLoginButton" text="Back to Login" onAction="#handleBackToLogin" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 10; -fx-font-size: 14px; -fx-background-radius: 5;"/>
+
+        <Label fx:id="statusLabel" text="" style="-fx-text-fill: #e74c3c; -fx-font-size: 12px;"/>
+
+    </VBox>
+
+</VBox>
