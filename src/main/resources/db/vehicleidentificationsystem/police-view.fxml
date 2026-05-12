@@ -3,43 +3,59 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.effect.DropShadow?>
 
 <VBox spacing="10" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="db.vehicleidentificationsystem.controllers.PoliceController" style="-fx-background-color: #2c3e50;">
 
     <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
 
     <!-- MENU BAR -->
-    <MenuBar>
-        <Menu text="File">
-            <MenuItem text="Logout" onAction="#handleLogout"/>
-            <MenuItem text="Exit" onAction="#handleExit"/>
+    <MenuBar style="-fx-background-color: #1a252f;">
+        <Menu text="File" style="-fx-text-fill: white;">
+            <MenuItem text="Logout" onAction="#handleLogout" style="-fx-background-color: #2c3e50; -fx-text-fill: white;"/>
+            <MenuItem text="Exit" onAction="#handleExit" style="-fx-background-color: #2c3e50; -fx-text-fill: white;"/>
         </Menu>
-        <Menu text="Police">
-            <MenuItem text="Search Vehicle" onAction="#searchVehicle"/>
-            <MenuItem text="Add Report" onAction="#addReport"/>
-            <MenuItem text="Add Violation" onAction="#addViolation"/>
-            <MenuItem text="View Violations" onAction="#loadOutstandingViolations"/>
+        <Menu text="Police" style="-fx-text-fill: white;">
+            <MenuItem text="Search Vehicle" onAction="#searchVehicle" style="-fx-background-color: #2c3e50; -fx-text-fill: white;"/>
+            <MenuItem text="Add Report" onAction="#addReport" style="-fx-background-color: #2c3e50; -fx-text-fill: white;"/>
+            <MenuItem text="Add Violation" onAction="#addViolation" style="-fx-background-color: #2c3e50; -fx-text-fill: white;"/>
+            <MenuItem text="View Violations" onAction="#loadOutstandingViolations" style="-fx-background-color: #2c3e50; -fx-text-fill: white;"/>
         </Menu>
-        <Menu text="Help">
-            <MenuItem text="About" onAction="#handleAbout"/>
+        <Menu text="Help" style="-fx-text-fill: white;">
+            <MenuItem text="About" onAction="#handleAbout" style="-fx-background-color: #2c3e50; -fx-text-fill: white;"/>
         </Menu>
     </MenuBar>
 
-    <Label text="Police Dashboard" style="-fx-text-fill: white; -fx-font-size: 24px; -fx-font-weight: bold;"/>
+    <Label text="Police Dashboard" style="-fx-text-fill: #3498db; -fx-font-size: 24px; -fx-font-weight: bold;"/>
 
-    <TabPane>
+    <TabPane tabClosingPolicy="UNAVAILABLE" style="-fx-background-color: #2c3e50;" VBox.vgrow="ALWAYS">
+        <style>
+            .tab-pane .tab-header-area .tab-header-background {
+            -fx-background-color: #1a252f;
+            }
+            .tab-pane .tab {
+            -fx-background-color: #34495e;
+            -fx-text-fill: white;
+            }
+            .tab-pane .tab:selected {
+            -fx-background-color: #3498db;
+            }
+            .tab-pane .tab .tab-label {
+            -fx-text-fill: white;
+            -fx-font-weight: bold;
+            }
+        </style>
+
         <!-- TAB 1: Search Vehicle -->
         <Tab text="Search Vehicle" closable="false">
-            <VBox spacing="10">
-                <padding><Insets top="10"/></padding>
+            <VBox spacing="10" style="-fx-padding: 20; -fx-background-color: #2c3e50;">
                 <HBox spacing="10">
-                    <Label text="Registration Number:" style="-fx-text-fill: white;"/>
-                    <TextField fx:id="searchRegField" promptText="Enter registration"/>
-                    <Button text="Search" onAction="#searchVehicle" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                    <Label text="Registration Number:" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
+                    <TextField fx:id="searchRegField" promptText="Enter registration" style="-fx-background-color: #ecf0f1; -fx-text-fill: #2c3e50; -fx-padding: 8; -fx-background-radius: 5;"/>
+                    <Button fx:id="searchBtn" text="Search" onAction="#searchVehicle"
+                            style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 20; -fx-background-radius: 5; -fx-cursor: hand;"/>
                 </HBox>
-                <ScrollPane fitToWidth="true" prefHeight="500">
-                    <TableView fx:id="vehicleSearchTable" prefHeight="600" prefWidth="1000">
+                <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS" style="-fx-background-color: #2c3e50; -fx-border-color: transparent;">
+                    <TableView fx:id="vehicleSearchTable" style="-fx-background-color: #34495e;">
                         <columns>
                             <TableColumn fx:id="colSearchVehicleId" text="Vehicle ID" prefWidth="80"/>
                             <TableColumn fx:id="colSearchReg" text="Registration" prefWidth="120"/>
@@ -53,70 +69,81 @@
             </VBox>
         </Tab>
 
-        <!-- TAB 2: Add Police Report with VEHICLE DROPDOWN -->
+        <!-- TAB 2: Add Police Report -->
         <Tab text="Add Police Report" closable="false">
-            <ScrollPane fitToWidth="true">
-                <VBox spacing="10">
-                    <padding><Insets top="10"/></padding>
-                    <GridPane hgap="10" vgap="10">
-                        <Label text="Select Vehicle:" GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
-                        <ComboBox fx:id="reportVehicleCombo" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="300" promptText="-- Select a Vehicle --"/>
-                        <Label text="Report Type:" GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
-                        <ComboBox fx:id="reportTypeCombo" GridPane.rowIndex="1" GridPane.columnIndex="1" prefWidth="200" promptText="Select type"/>
-                        <Label text="Officer Name:" GridPane.rowIndex="2" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
-                        <TextField fx:id="officerNameField" GridPane.rowIndex="2" GridPane.columnIndex="1" promptText="Enter officer name"/>
-                        <Label text="Description:" GridPane.rowIndex="3" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
-                        <TextArea fx:id="reportDescriptionArea" GridPane.rowIndex="3" GridPane.columnIndex="1" prefHeight="80" promptText="Enter report details..."/>
+            <ScrollPane fitToWidth="true" fitToHeight="true" style="-fx-background-color: #2c3e50; -fx-border-color: transparent;">
+                <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #2c3e50;">
+                    <GridPane hgap="15" vgap="15">
+                        <Label text="Select Vehicle:" GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
+                        <ComboBox fx:id="reportVehicleCombo" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="350" promptText="-- Select a Vehicle --"
+                                  style="-fx-background-color: #ecf0f1; -fx-background-radius: 5; -fx-text-fill: #2c3e50; -fx-padding: 5;"/>
+
+                        <Label text="Report Type:" GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
+                        <ComboBox fx:id="reportTypeCombo" GridPane.rowIndex="1" GridPane.columnIndex="1" prefWidth="200" promptText="Select type"
+                                  style="-fx-background-color: #ecf0f1; -fx-background-radius: 5; -fx-text-fill: #2c3e50; -fx-padding: 5;"/>
+
+                        <Label text="Officer Name:" GridPane.rowIndex="2" GridPane.columnIndex="0" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
+                        <TextField fx:id="officerNameField" GridPane.rowIndex="2" GridPane.columnIndex="1" promptText="Enter officer name"
+                                   style="-fx-background-color: #ecf0f1; -fx-background-radius: 5; -fx-text-fill: #2c3e50; -fx-padding: 8;"/>
+
+                        <Label text="Description:" GridPane.rowIndex="3" GridPane.columnIndex="0" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
+                        <TextArea fx:id="reportDescriptionArea" GridPane.rowIndex="3" GridPane.columnIndex="1" prefHeight="100" promptText="Enter report details..."
+                                  style="-fx-background-color: #ecf0f1; -fx-background-radius: 5; -fx-text-fill: #2c3e50; -fx-padding: 8;"/>
                     </GridPane>
-                    <Button text="Add Report" onAction="#addReport" style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                    <Button fx:id="addReportBtn" text="Add Report" onAction="#addReport"
+                            style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10 20; -fx-background-radius: 5; -fx-cursor: hand;"/>
                 </VBox>
             </ScrollPane>
         </Tab>
 
-        <!-- TAB 3: Add Violation with VEHICLE DROPDOWN -->
+        <!-- TAB 3: Add Violation -->
         <Tab text="Add Violation" closable="false">
-            <ScrollPane fitToWidth="true">
-                <VBox spacing="10">
-                    <padding><Insets top="10"/></padding>
-                    <GridPane hgap="10" vgap="10">
-                        <Label text="Select Vehicle:" GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
-                        <ComboBox fx:id="violationVehicleCombo" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="300" promptText="-- Select a Vehicle --"/>
-                        <Label text="Violation Type:" GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
-                        <TextField fx:id="violationTypeField" GridPane.rowIndex="1" GridPane.columnIndex="1" promptText="Enter violation type"/>
-                        <Label text="Fine Amount:" GridPane.rowIndex="2" GridPane.columnIndex="0" style="-fx-text-fill: white;"/>
-                        <TextField fx:id="fineAmountField" GridPane.rowIndex="2" GridPane.columnIndex="1" promptText="Enter fine amount"/>
+            <ScrollPane fitToWidth="true" fitToHeight="true" style="-fx-background-color: #2c3e50; -fx-border-color: transparent;">
+                <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #2c3e50;">
+                    <GridPane hgap="15" vgap="15">
+                        <Label text="Select Vehicle:" GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
+                        <ComboBox fx:id="violationVehicleCombo" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="350" promptText="-- Select a Vehicle --"
+                                  style="-fx-background-color: #ecf0f1; -fx-background-radius: 5; -fx-text-fill: #2c3e50; -fx-padding: 5;"/>
+
+                        <Label text="Violation Type:" GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
+                        <TextField fx:id="violationTypeField" GridPane.rowIndex="1" GridPane.columnIndex="1" promptText="Enter violation type"
+                                   style="-fx-background-color: #ecf0f1; -fx-background-radius: 5; -fx-text-fill: #2c3e50; -fx-padding: 8;"/>
+
+                        <Label text="Fine Amount (KES):" GridPane.rowIndex="2" GridPane.columnIndex="0" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
+                        <TextField fx:id="fineAmountField" GridPane.rowIndex="2" GridPane.columnIndex="1" promptText="Enter fine amount"
+                                   style="-fx-background-color: #ecf0f1; -fx-background-radius: 5; -fx-text-fill: #2c3e50; -fx-padding: 8;"/>
                     </GridPane>
-                    <Button text="Add Violation" onAction="#addViolation" style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                    <Button fx:id="addViolationBtn" text="Add Violation" onAction="#addViolation"
+                            style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10 20; -fx-background-radius: 5; -fx-cursor: hand;"/>
                 </VBox>
             </ScrollPane>
         </Tab>
 
-        <!-- TAB 4: Outstanding Violations with SCROLLPANE -->
+        <!-- TAB 4: Outstanding Violations -->
         <Tab text="Outstanding Violations" closable="false">
-            <VBox spacing="10">
-                <padding><Insets top="10"/></padding>
-                <ScrollPane fitToWidth="true" prefHeight="500">
-                    <TableView fx:id="violationsTable" prefHeight="600" prefWidth="1000">
+            <VBox spacing="10" style="-fx-padding: 20; -fx-background-color: #2c3e50;" VBox.vgrow="ALWAYS">
+                <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS" style="-fx-background-color: #2c3e50; -fx-border-color: transparent;">
+                    <TableView fx:id="violationsTable" style="-fx-background-color: #34495e;">
                         <columns>
                             <TableColumn fx:id="colViolationId" text="Violation ID" prefWidth="80"/>
                             <TableColumn fx:id="colViolationVehicleId" text="Vehicle ID" prefWidth="80"/>
                             <TableColumn fx:id="colViolationDate" text="Date" prefWidth="100"/>
                             <TableColumn fx:id="colViolationType" text="Type" prefWidth="150"/>
-                            <TableColumn fx:id="colFineAmount" text="Fine (Kes)" prefWidth="100"/>
+                            <TableColumn fx:id="colFineAmount" text="Fine (KES)" prefWidth="100"/>
                             <TableColumn fx:id="colViolationStatus" text="Status" prefWidth="100"/>
                         </columns>
                     </TableView>
                 </ScrollPane>
-                <Button text="Mark as Paid" onAction="#markAsPaid" style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                <Button fx:id="markAsPaidBtn" text="Mark as Paid" onAction="#markAsPaid"
+                        style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 20; -fx-background-radius: 5; -fx-cursor: hand;"/>
             </VBox>
         </Tab>
 
-        <!-- TAB 5: Customer Queries with SCROLLPANE -->
+        <!-- TAB 5: Customer Queries -->
         <Tab text="Customer Queries" closable="false">
-            <VBox spacing="10">
-                <padding><Insets top="10"/></padding>
-                <ScrollPane fitToWidth="true" prefHeight="400">
-                    <TableView fx:id="queriesTable" prefHeight="500" prefWidth="1000">
+            <VBox spacing="10" style="-fx-padding: 20; -fx-background-color: #2c3e50;" VBox.vgrow="ALWAYS">
+                <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS" style="-fx-background-color: #2c3e50; -fx-border-color: transparent;">
+                    <TableView fx:id="queriesTable" style="-fx-background-color: #34495e;">
                         <columns>
                             <TableColumn fx:id="colQueryId" text="Query ID" prefWidth="60"/>
                             <TableColumn fx:id="colQueryCustomer" text="Customer" prefWidth="120"/>
@@ -128,50 +155,44 @@
                     </TableView>
                 </ScrollPane>
                 <HBox spacing="10">
-                    <TextArea fx:id="responseArea" promptText="Write response here..." prefHeight="80" prefWidth="800"/>
-                    <Button text="Send Response" onAction="#sendResponse" style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                    <TextArea fx:id="responseArea" promptText="Write response here..." prefHeight="80" HBox.hgrow="ALWAYS"
+                              style="-fx-background-color: #ecf0f1; -fx-background-radius: 5; -fx-text-fill: #2c3e50; -fx-padding: 8;"/>
+                    <Button fx:id="sendResponseBtn" text="Send Response" onAction="#sendResponse"
+                            style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 20; -fx-background-radius: 5; -fx-cursor: hand;"/>
                 </HBox>
-                <Button text="Refresh Queries" onAction="#loadQueries" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                <Button fx:id="refreshQueriesBtn" text="Refresh Queries" onAction="#loadQueries"
+                        style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
             </VBox>
         </Tab>
 
-        <!-- TAB 6: System Info with SCROLLPANE around PAGINATION + ENLARGED TABLE -->
+        <!-- TAB 6: System Info -->
         <Tab text="System Info" closable="false">
-            <VBox spacing="20">
-                <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+            <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #2c3e50;" VBox.vgrow="ALWAYS">
 
-                <!-- PROGRESS INDICATORS -->
-                <Label text="Monthly Statistics" style="-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;"/>
-                <ProgressBar fx:id="progressBar" prefWidth="400" progress="0.0"/>
-                <ProgressIndicator fx:id="progressIndicator" progress="0.0"/>
-                <Button text="Update" onAction="#startProgress" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+                <Label text="📊 Monthly Statistics" style="-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;"/>
+                <ProgressBar fx:id="progressBar" prefWidth="400" progress="0.0" style="-fx-accent: #2ecc71;"/>
+                <ProgressIndicator fx:id="progressIndicator" progress="0.0" style="-fx-progress-color: #2ecc71;"/>
+                <Button fx:id="updateProgressBtn" text="Update Statistics" onAction="#startProgress"
+                        style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 20; -fx-background-radius: 5; -fx-cursor: hand;"/>
 
-                <!-- SCROLLPANE WITH REAL REPORTS DATA -->
-                <Label text="Police Reports (ScrollPane - Real Data)" style="-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;"/>
-                <ScrollPane fitToWidth="true" prefHeight="200">
-                    <VBox fx:id="reportsContainer" spacing="5"/>
+                <Separator style="-fx-background-color: #1a252f;"/>
+
+                <Label text="📜 Police Reports (ScrollPane - Real Data)" style="-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;"/>
+                <ScrollPane fitToWidth="true" prefHeight="200" style="-fx-background-color: #34495e; -fx-border-color: #1a252f;">
+                    <VBox fx:id="reportsContainer" spacing="5" style="-fx-padding: 10; -fx-background-color: #34495e;"/>
                 </ScrollPane>
 
-                <!-- SCROLLPANE around PAGINATION TABLE - ENLARGED -->
-                <Label text="Violations (Pagination - 5 per page)" style="-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;"/>
-                <ScrollPane fitToWidth="true" prefHeight="420">
-                    <Pagination fx:id="pagination" pageCount="5" maxPageIndicatorCount="5" prefHeight="400"/>
+                <Separator style="-fx-background-color: #1a252f;"/>
+
+                <Label text="📄 Violations (Pagination - 5 per page)" style="-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;"/>
+                <ScrollPane fitToWidth="true" prefHeight="320" style="-fx-background-color: #2c3e50; -fx-border-color: transparent;">
+                    <Pagination fx:id="pagination" pageCount="5" maxPageIndicatorCount="5" prefHeight="300"/>
                 </ScrollPane>
 
-                <!-- VISUAL EFFECTS -->
-                <Label text="Visual Effects" style="-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;"/>
-                <HBox spacing="20">
-                    <Button fx:id="shadowButton" text="DropShadow Effect" style="-fx-background-color: #9b59b6; -fx-text-fill: white; -fx-padding: 10; -fx-background-radius: 5;">
-                        <effect>
-                            <DropShadow radius="10" color="black" offsetX="3" offsetY="3"/>
-                        </effect>
-                    </Button>
-                    <Button fx:id="fadeButton" text="Fading Button" style="-fx-background-color: #e67e22; -fx-text-fill: white; -fx-padding: 10; -fx-background-radius: 5;"/>
-                </HBox>
+                <Label fx:id="statusLabel" text="✅ Ready" style="-fx-text-fill: #2ecc71; -fx-font-size: 12px; -fx-padding: 5 0 0 0;"/>
+
             </VBox>
         </Tab>
     </TabPane>
-
-    <Label fx:id="statusLabel" text="Ready" style="-fx-text-fill: #bdc3c7; -fx-font-size: 12px;"/>
 
 </VBox>

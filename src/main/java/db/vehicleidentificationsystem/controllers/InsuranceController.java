@@ -8,7 +8,9 @@ import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import db.vehicleidentificationsystem.database.DatabaseConnection;
@@ -64,13 +66,23 @@ public class InsuranceController implements Initializable {
 
     // Dashboard Info Tab
     @FXML private VBox updatesContainer;
+    @FXML private ScrollPane scrollPane;
     @FXML private Pagination pagination;
     @FXML private ProgressBar progressBar;
     @FXML private ProgressIndicator progressIndicator;
-    @FXML private Button shadowButton;
-    @FXML private Button fadeButton;
-
+    @FXML private Label progressLabel;
     @FXML private Label statusLabel;
+
+    // Existing buttons for effects
+    @FXML private Button addPolicyBtn;
+    @FXML private Button refreshPoliciesBtn;
+    @FXML private Button addClaimBtn;
+    @FXML private Button refreshClaimsBtn;
+    @FXML private Button approveBtn;
+    @FXML private Button rejectBtn;
+    @FXML private Button sendResponseBtn;
+    @FXML private Button refreshQueriesBtn;
+    @FXML private Button updateProgressBtn;
 
     private int currentUserId = -1;
 
@@ -101,30 +113,183 @@ public class InsuranceController implements Initializable {
         colQueryText.setCellValueFactory(new PropertyValueFactory<>("queryText"));
         colQueryResponse.setCellValueFactory(new PropertyValueFactory<>("responseText"));
 
-        // Load Vehicle dropdown for Add Policy
+        // Load dropdowns
         loadVehicleDropdown();
-
-        // Load Policy dropdown for Add Claim
         loadPolicyDropdown();
 
         // Load real data into ScrollPane
         loadRealUpdates();
 
         // Setup Pagination
-        pagination.setPageCount(5);
-        pagination.setMaxPageIndicatorCount(5);
-        pagination.setPageFactory(this::createPaginationPage);
+        if (pagination != null) {
+            pagination.setPageCount(5);
+            pagination.setMaxPageIndicatorCount(5);
+            pagination.setPageFactory(this::createPaginationPage);
+        }
 
-        // Setup FadeTransition
-        setupFadeTransition();
+        // Apply Visual Effects to existing buttons
+        applyDropShadowToButtons();
+        applyFadeTransitionToButtons();
 
+        // Load all data
         loadPolicies();
         loadClaims();
         loadQueries();
     }
 
+    // ==================== DROP SHADOW EFFECT ON EXISTING BUTTONS ====================
+    private void applyDropShadowToButtons() {
+        // DropShadow on Add Policy button
+        if (addPolicyBtn != null) {
+            DropShadow shadow = new DropShadow();
+            shadow.setRadius(10);
+            shadow.setOffsetX(4);
+            shadow.setOffsetY(4);
+            shadow.setColor(Color.rgb(0, 0, 0, 0.5));
+            addPolicyBtn.setEffect(shadow);
+
+            addPolicyBtn.setOnMouseEntered(e -> {
+                DropShadow bigger = new DropShadow();
+                bigger.setRadius(15);
+                bigger.setOffsetX(6);
+                bigger.setOffsetY(6);
+                bigger.setColor(Color.rgb(0, 0, 0, 0.6));
+                addPolicyBtn.setEffect(bigger);
+            });
+            addPolicyBtn.setOnMouseExited(e -> addPolicyBtn.setEffect(shadow));
+        }
+
+        // DropShadow on Approve button
+        if (approveBtn != null) {
+            DropShadow shadow = new DropShadow();
+            shadow.setRadius(10);
+            shadow.setOffsetX(4);
+            shadow.setOffsetY(4);
+            shadow.setColor(Color.rgb(0, 0, 0, 0.5));
+            approveBtn.setEffect(shadow);
+
+            approveBtn.setOnMouseEntered(e -> {
+                DropShadow bigger = new DropShadow();
+                bigger.setRadius(15);
+                bigger.setOffsetX(6);
+                bigger.setOffsetY(6);
+                bigger.setColor(Color.rgb(0, 0, 0, 0.6));
+                approveBtn.setEffect(bigger);
+            });
+            approveBtn.setOnMouseExited(e -> approveBtn.setEffect(shadow));
+        }
+
+        // DropShadow on Reject button
+        if (rejectBtn != null) {
+            DropShadow shadow = new DropShadow();
+            shadow.setRadius(10);
+            shadow.setOffsetX(4);
+            shadow.setOffsetY(4);
+            shadow.setColor(Color.rgb(0, 0, 0, 0.5));
+            rejectBtn.setEffect(shadow);
+
+            rejectBtn.setOnMouseEntered(e -> {
+                DropShadow bigger = new DropShadow();
+                bigger.setRadius(15);
+                bigger.setOffsetX(6);
+                bigger.setOffsetY(6);
+                bigger.setColor(Color.rgb(0, 0, 0, 0.6));
+                rejectBtn.setEffect(bigger);
+            });
+            rejectBtn.setOnMouseExited(e -> rejectBtn.setEffect(shadow));
+        }
+
+        // DropShadow on Send Response button
+        if (sendResponseBtn != null) {
+            DropShadow shadow = new DropShadow();
+            shadow.setRadius(10);
+            shadow.setOffsetX(4);
+            shadow.setOffsetY(4);
+            shadow.setColor(Color.rgb(0, 0, 0, 0.5));
+            sendResponseBtn.setEffect(shadow);
+
+            sendResponseBtn.setOnMouseEntered(e -> {
+                DropShadow bigger = new DropShadow();
+                bigger.setRadius(15);
+                bigger.setOffsetX(6);
+                bigger.setOffsetY(6);
+                bigger.setColor(Color.rgb(0, 0, 0, 0.6));
+                sendResponseBtn.setEffect(bigger);
+            });
+            sendResponseBtn.setOnMouseExited(e -> sendResponseBtn.setEffect(shadow));
+        }
+    }
+
+    // ==================== FADE TRANSITION ON EXISTING BUTTONS ====================
+    private void applyFadeTransitionToButtons() {
+        // FadeTransition on Refresh Policies button
+        if (refreshPoliciesBtn != null) {
+            FadeTransition ft = new FadeTransition(Duration.seconds(1.2), refreshPoliciesBtn);
+            ft.setFromValue(1.0);
+            ft.setToValue(0.4);
+            ft.setCycleCount(FadeTransition.INDEFINITE);
+            ft.setAutoReverse(true);
+            ft.play();
+
+            refreshPoliciesBtn.setOnMouseEntered(e -> {
+                ft.pause();
+                refreshPoliciesBtn.setOpacity(1.0);
+            });
+            refreshPoliciesBtn.setOnMouseExited(e -> ft.play());
+        }
+
+        // FadeTransition on Refresh Claims button
+        if (refreshClaimsBtn != null) {
+            FadeTransition ft = new FadeTransition(Duration.seconds(1.2), refreshClaimsBtn);
+            ft.setFromValue(1.0);
+            ft.setToValue(0.4);
+            ft.setCycleCount(FadeTransition.INDEFINITE);
+            ft.setAutoReverse(true);
+            ft.play();
+
+            refreshClaimsBtn.setOnMouseEntered(e -> {
+                ft.pause();
+                refreshClaimsBtn.setOpacity(1.0);
+            });
+            refreshClaimsBtn.setOnMouseExited(e -> ft.play());
+        }
+
+        // FadeTransition on Refresh Queries button
+        if (refreshQueriesBtn != null) {
+            FadeTransition ft = new FadeTransition(Duration.seconds(1.2), refreshQueriesBtn);
+            ft.setFromValue(1.0);
+            ft.setToValue(0.4);
+            ft.setCycleCount(FadeTransition.INDEFINITE);
+            ft.setAutoReverse(true);
+            ft.play();
+
+            refreshQueriesBtn.setOnMouseEntered(e -> {
+                ft.pause();
+                refreshQueriesBtn.setOpacity(1.0);
+            });
+            refreshQueriesBtn.setOnMouseExited(e -> ft.play());
+        }
+
+        // FadeTransition on Update Progress button
+        if (updateProgressBtn != null) {
+            FadeTransition ft = new FadeTransition(Duration.seconds(1.2), updateProgressBtn);
+            ft.setFromValue(1.0);
+            ft.setToValue(0.4);
+            ft.setCycleCount(FadeTransition.INDEFINITE);
+            ft.setAutoReverse(true);
+            ft.play();
+
+            updateProgressBtn.setOnMouseEntered(e -> {
+                ft.pause();
+                updateProgressBtn.setOpacity(1.0);
+            });
+            updateProgressBtn.setOnMouseExited(e -> ft.play());
+        }
+    }
+
     // ==================== DROPDOWNS ====================
     private void loadVehicleDropdown() {
+        if (policyVehicleCombo == null) return;
         policyVehicleCombo.getItems().clear();
         String sql = "SELECT id, registration_number FROM vehicles ORDER BY registration_number";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -135,15 +300,16 @@ public class InsuranceController implements Initializable {
                 policyVehicleCombo.getItems().add(item);
             }
             if (policyVehicleCombo.getItems().isEmpty()) {
-                policyVehicleCombo.getItems().add("1 - ABC123 (Sample)");
-                policyVehicleCombo.getItems().add("2 - XYZ789 (Sample)");
+                policyVehicleCombo.getItems().add("1 - ABC123 (Demo)");
+                policyVehicleCombo.getItems().add("2 - XYZ789 (Demo)");
             }
         } catch (SQLException e) {
-            statusLabel.setText("Error loading vehicles: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("❌ Error loading vehicles: " + e.getMessage());
         }
     }
 
     private void loadPolicyDropdown() {
+        if (claimPolicyCombo == null) return;
         claimPolicyCombo.getItems().clear();
         String sql = "SELECT policy_id, policy_number FROM insurance_policies ORDER BY policy_id DESC";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -154,13 +320,16 @@ public class InsuranceController implements Initializable {
                 claimPolicyCombo.getItems().add(item);
             }
         } catch (SQLException e) {
-            statusLabel.setText("Error loading policies: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("❌ Error loading policies: " + e.getMessage());
         }
     }
 
-    // ==================== SCROLLPANE WITH REAL DATA ====================
+    // ==================== SCROLLPANE WITH VISIBLE TEXT ====================
     private void loadRealUpdates() {
+        if (updatesContainer == null) return;
         updatesContainer.getChildren().clear();
+        updatesContainer.setStyle("-fx-background-color: #34495e; -fx-padding: 10;");
+
         String sql = "SELECT policy_id, insurance_company, policy_number, start_date, end_date FROM insurance_policies ORDER BY start_date DESC LIMIT 30";
         try (Connection conn = DatabaseConnection.getConnection();
              Statement stmt = conn.createStatement();
@@ -173,19 +342,19 @@ public class InsuranceController implements Initializable {
                         " | Policy: " + rs.getString("policy_number") +
                         " | Valid: " + rs.getDate("start_date") + " to " + rs.getDate("end_date");
                 Label updateLabel = new Label(updateText);
-                updateLabel.setStyle("-fx-text-fill: #bdc3c7; -fx-padding: 5; -fx-wrap-text: true;");
+                updateLabel.setStyle("-fx-text-fill: #ecf0f1; -fx-padding: 5; -fx-wrap-text: true; -fx-font-size: 12px;");
                 updatesContainer.getChildren().add(updateLabel);
             }
             if (count == 0) {
                 for (int i = 1; i <= 25; i++) {
-                    Label sampleLabel = new Label(i + ". Sample Insurance Update - Demo policy information");
-                    sampleLabel.setStyle("-fx-text-fill: #7f8c8d; -fx-padding: 5;");
+                    Label sampleLabel = new Label(i + ". Sample Insurance Policy - Demo policy information");
+                    sampleLabel.setStyle("-fx-text-fill: #bdc3c7; -fx-padding: 5;");
                     updatesContainer.getChildren().add(sampleLabel);
                 }
             }
-            statusLabel.setText("Loaded " + count + " policy updates");
+            if (statusLabel != null) statusLabel.setText("✅ Loaded " + count + " policy updates");
         } catch (SQLException e) {
-            statusLabel.setText("Error loading updates: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("❌ Error loading updates: " + e.getMessage());
             for (int i = 1; i <= 25; i++) {
                 Label errorLabel = new Label(i + ". Demo record - Insurance update placeholder");
                 errorLabel.setStyle("-fx-text-fill: #7f8c8d; -fx-padding: 5;");
@@ -194,21 +363,10 @@ public class InsuranceController implements Initializable {
         }
     }
 
-    // ==================== FADE TRANSITION ====================
-    private void setupFadeTransition() {
-        if (fadeButton != null) {
-            FadeTransition ft = new FadeTransition(Duration.seconds(1), fadeButton);
-            ft.setFromValue(1.0);
-            ft.setToValue(0.1);
-            ft.setCycleCount(FadeTransition.INDEFINITE);
-            ft.setAutoReverse(true);
-            ft.play();
-        }
-    }
-
     // ==================== PROGRESS INDICATORS ====================
     @FXML
     private void startProgress() {
+        if (progressBar == null || progressIndicator == null) return;
         progressBar.setProgress(0.0);
         progressIndicator.setProgress(0.0);
         Thread thread = new Thread(() -> {
@@ -217,13 +375,17 @@ public class InsuranceController implements Initializable {
                 progress += 0.01;
                 final double p = progress;
                 javafx.application.Platform.runLater(() -> {
-                    progressBar.setProgress(p);
-                    progressIndicator.setProgress(p);
-                    statusLabel.setText("Annual target: " + String.format("%.0f", p * 100) + "%");
+                    if (progressBar != null) progressBar.setProgress(p);
+                    if (progressIndicator != null) progressIndicator.setProgress(p);
+                    if (progressLabel != null) progressLabel.setText("Progress: " + String.format("%.0f", p * 100) + "%");
+                    if (statusLabel != null) statusLabel.setText("📊 Progress: " + String.format("%.0f", p * 100) + "%");
                 });
-                try { Thread.sleep(50); } catch (InterruptedException e) {}
+                try { Thread.sleep(50); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
             }
-            javafx.application.Platform.runLater(() -> statusLabel.setText("Target achieved!"));
+            javafx.application.Platform.runLater(() -> {
+                if (progressLabel != null) progressLabel.setText("✅ Target achieved!");
+                if (statusLabel != null) statusLabel.setText("🎯 Annual target achieved!");
+            });
         });
         thread.start();
     }
@@ -233,13 +395,16 @@ public class InsuranceController implements Initializable {
         VBox vbox = new VBox(10);
         vbox.setPadding(new Insets(10));
         vbox.setPrefHeight(320);
+        vbox.setStyle("-fx-background-color: #34495e;");
 
         TableView<PolicyItem> table = new TableView<>();
         table.setPrefHeight(300);
         table.setPrefWidth(950);
+        table.setStyle("-fx-background-color: #34495e;");
 
         TableColumn<PolicyItem, Integer> idCol = new TableColumn<>("Policy ID");
         idCol.setPrefWidth(80);
+        idCol.setStyle("-fx-text-fill: white;");
         idCol.setCellValueFactory(cellData ->
                 new javafx.beans.property.SimpleIntegerProperty(cellData.getValue().getPolicyId()).asObject());
 
@@ -287,9 +452,9 @@ public class InsuranceController implements Initializable {
                         ""
                 ));
             }
-            statusLabel.setText("Page " + (pageIndex + 1) + ": " + table.getItems().size() + " policies");
+            if (statusLabel != null) statusLabel.setText("📄 Page " + (pageIndex + 1) + ": " + table.getItems().size() + " policies");
         } catch (SQLException e) {
-            statusLabel.setText("Error: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("❌ Error: " + e.getMessage());
         }
 
         vbox.getChildren().add(table);
@@ -304,15 +469,15 @@ public class InsuranceController implements Initializable {
     // ==================== ADD POLICY ====================
     @FXML
     public void addPolicy() {
-        String selected = policyVehicleCombo.getValue();
-        String insuranceCompany = insuranceCompanyField.getText();
-        String policyNum = policyNumberField.getText();
-        LocalDate start = startDatePicker.getValue();
-        LocalDate end = endDatePicker.getValue();
-        String coverage = coverageArea.getText();
+        String selected = policyVehicleCombo != null ? policyVehicleCombo.getValue() : null;
+        String insuranceCompany = insuranceCompanyField != null ? insuranceCompanyField.getText() : "";
+        String policyNum = policyNumberField != null ? policyNumberField.getText() : "";
+        LocalDate start = startDatePicker != null ? startDatePicker.getValue() : null;
+        LocalDate end = endDatePicker != null ? endDatePicker.getValue() : null;
+        String coverage = coverageArea != null ? coverageArea.getText() : "";
 
         if (selected == null || insuranceCompany.isEmpty() || policyNum.isEmpty() || start == null || end == null) {
-            statusLabel.setText("Fill all required fields.");
+            if (statusLabel != null) statusLabel.setText("❌ Please fill all required fields.");
             return;
         }
 
@@ -327,19 +492,20 @@ public class InsuranceController implements Initializable {
             pstmt.setDate(5, Date.valueOf(end));
             pstmt.setString(6, coverage);
             pstmt.executeUpdate();
-            statusLabel.setText("Policy added successfully!");
+            if (statusLabel != null) statusLabel.setText("✅ Policy added successfully!");
             clearPolicyForm();
             loadPolicies();
             loadPolicyDropdown();
             loadRealUpdates();
-            pagination.setPageFactory(this::createPaginationPage);
+            if (pagination != null) pagination.setPageFactory(this::createPaginationPage);
         } catch (SQLException e) {
-            statusLabel.setText("Error: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("❌ Database error: " + e.getMessage());
         }
     }
 
     @FXML
     public void loadPolicies() {
+        if (policiesTable == null) return;
         policiesTable.getItems().clear();
         String sql = "SELECT p.policy_id, p.vehicle_id, v.registration_number as vehicle_reg, p.insurance_company, p.policy_number, p.start_date, p.end_date " +
                 "FROM insurance_policies p LEFT JOIN vehicles v ON p.vehicle_id = v.id ORDER BY p.policy_id DESC";
@@ -357,21 +523,21 @@ public class InsuranceController implements Initializable {
                         rs.getString("vehicle_reg") != null ? rs.getString("vehicle_reg") : "N/A"
                 ));
             }
-            statusLabel.setText("Loaded " + policiesTable.getItems().size() + " policies.");
+            if (statusLabel != null) statusLabel.setText("✅ Loaded " + policiesTable.getItems().size() + " policies.");
         } catch (SQLException e) {
-            statusLabel.setText("Error: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("❌ Error loading policies: " + e.getMessage());
         }
     }
 
     // ==================== ADD CLAIM ====================
     @FXML
     public void addClaim() {
-        String selected = claimPolicyCombo.getValue();
-        String amountText = claimAmountField.getText();
+        String selected = claimPolicyCombo != null ? claimPolicyCombo.getValue() : null;
+        String amountText = claimAmountField != null ? claimAmountField.getText() : "";
         String description = claimDescriptionArea != null ? claimDescriptionArea.getText() : "";
 
         if (selected == null || amountText.isEmpty()) {
-            statusLabel.setText("Select a policy and enter claim amount.");
+            if (statusLabel != null) statusLabel.setText("❌ Please select a policy and enter claim amount.");
             return;
         }
 
@@ -380,7 +546,7 @@ public class InsuranceController implements Initializable {
         try {
             amount = Double.parseDouble(amountText);
         } catch (NumberFormatException e) {
-            statusLabel.setText("Invalid amount. Please enter a number.");
+            if (statusLabel != null) statusLabel.setText("❌ Invalid amount. Please enter a valid number.");
             return;
         }
 
@@ -391,16 +557,17 @@ public class InsuranceController implements Initializable {
             pstmt.setDouble(2, amount);
             pstmt.setString(3, description);
             pstmt.executeUpdate();
-            statusLabel.setText("Claim added successfully!");
+            if (statusLabel != null) statusLabel.setText("✅ Claim added successfully!");
             clearClaimForm();
             loadClaims();
         } catch (SQLException e) {
-            statusLabel.setText("Error: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("❌ Error: " + e.getMessage());
         }
     }
 
     @FXML
     public void loadClaims() {
+        if (claimsTable == null) return;
         claimsTable.getItems().clear();
         String sql = "SELECT claim_id, policy_id, claim_date, claim_amount, status, description FROM claims ORDER BY claim_date DESC";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -416,24 +583,23 @@ public class InsuranceController implements Initializable {
                         rs.getString("status")
                 ));
             }
-            statusLabel.setText("Loaded " + claimsTable.getItems().size() + " claims.");
+            if (statusLabel != null) statusLabel.setText("✅ Loaded " + claimsTable.getItems().size() + " claims.");
         } catch (SQLException e) {
-            statusLabel.setText("Error loading claims: " + e.getMessage());
-            e.printStackTrace();
+            if (statusLabel != null) statusLabel.setText("❌ Error loading claims: " + e.getMessage());
         }
     }
 
     // ==================== CLAIM ACTIONS ====================
     @FXML
     public void approveClaim() {
-        ClaimItem selected = claimsTable.getSelectionModel().getSelectedItem();
+        ClaimItem selected = claimsTable != null ? claimsTable.getSelectionModel().getSelectedItem() : null;
         if (selected == null) {
-            statusLabel.setText("Please select a claim to approve.");
+            if (statusLabel != null) statusLabel.setText("❌ Please select a claim to approve.");
             return;
         }
 
-        if (!selected.getStatus().equals("Pending") && !selected.getStatus().equals("Pending")) {
-            statusLabel.setText("Only pending claims can be approved.");
+        if (!selected.getStatus().equals("Pending")) {
+            if (statusLabel != null) statusLabel.setText("❌ Only pending claims can be approved.");
             return;
         }
 
@@ -442,23 +608,23 @@ public class InsuranceController implements Initializable {
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, selected.getClaimId());
             pstmt.executeUpdate();
-            statusLabel.setText("Claim #" + selected.getClaimId() + " approved.");
+            if (statusLabel != null) statusLabel.setText("✅ Claim #" + selected.getClaimId() + " approved.");
             loadClaims();
         } catch (SQLException e) {
-            statusLabel.setText("Error approving claim: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("❌ Error approving claim: " + e.getMessage());
         }
     }
 
     @FXML
     public void rejectClaim() {
-        ClaimItem selected = claimsTable.getSelectionModel().getSelectedItem();
+        ClaimItem selected = claimsTable != null ? claimsTable.getSelectionModel().getSelectedItem() : null;
         if (selected == null) {
-            statusLabel.setText("Please select a claim to reject.");
+            if (statusLabel != null) statusLabel.setText("❌ Please select a claim to reject.");
             return;
         }
 
         if (!selected.getStatus().equals("Pending")) {
-            statusLabel.setText("Only pending claims can be rejected.");
+            if (statusLabel != null) statusLabel.setText("❌ Only pending claims can be rejected.");
             return;
         }
 
@@ -467,16 +633,17 @@ public class InsuranceController implements Initializable {
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, selected.getClaimId());
             pstmt.executeUpdate();
-            statusLabel.setText("Claim #" + selected.getClaimId() + " rejected.");
+            if (statusLabel != null) statusLabel.setText("⚠️ Claim #" + selected.getClaimId() + " rejected.");
             loadClaims();
         } catch (SQLException e) {
-            statusLabel.setText("Error rejecting claim: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("❌ Error rejecting claim: " + e.getMessage());
         }
     }
 
     // ==================== CUSTOMER QUERIES ====================
     @FXML
     public void loadQueries() {
+        if (queriesTable == null) return;
         queriesTable.getItems().clear();
         String sql = "SELECT cq.query_id, u.username AS customer_name, v.registration_number AS vehicle_reg, " +
                 "cq.query_date, cq.query_text, cq.response_text " +
@@ -494,21 +661,21 @@ public class InsuranceController implements Initializable {
                         rs.getString("vehicle_reg"),
                         rs.getDate("query_date").toString(),
                         rs.getString("query_text"),
-                        rs.getString("response_text") != null ? rs.getString("response_text") : "No response"
+                        rs.getString("response_text") != null ? rs.getString("response_text") : "⏳ Awaiting response"
                 ));
             }
-            statusLabel.setText("Loaded " + queriesTable.getItems().size() + " queries.");
+            if (statusLabel != null) statusLabel.setText("✅ Loaded " + queriesTable.getItems().size() + " customer queries.");
         } catch (SQLException e) {
-            statusLabel.setText("Error: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("❌ Error loading queries: " + e.getMessage());
         }
     }
 
     @FXML
     public void sendResponse() {
-        QueryItem selected = queriesTable.getSelectionModel().getSelectedItem();
-        String response = responseArea.getText();
+        QueryItem selected = queriesTable != null ? queriesTable.getSelectionModel().getSelectedItem() : null;
+        String response = responseArea != null ? responseArea.getText() : "";
         if (selected == null || response.isEmpty()) {
-            statusLabel.setText("Select a query and enter a response.");
+            if (statusLabel != null) statusLabel.setText("❌ Please select a query and enter a response.");
             return;
         }
         String sql = "UPDATE customer_queries SET response_text = ? WHERE query_id = ?";
@@ -517,42 +684,73 @@ public class InsuranceController implements Initializable {
             pstmt.setString(1, response);
             pstmt.setInt(2, selected.getQueryId());
             pstmt.executeUpdate();
-            statusLabel.setText("Response sent.");
-            responseArea.clear();
+            if (statusLabel != null) statusLabel.setText("✅ Response sent to customer.");
+            if (responseArea != null) responseArea.clear();
             loadQueries();
         } catch (SQLException e) {
-            statusLabel.setText("Error: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("❌ Error: " + e.getMessage());
         }
     }
 
     // ==================== CLEAR FORMS ====================
     @FXML
     public void clearPolicyForm() {
-        policyVehicleCombo.setValue(null);
-        insuranceCompanyField.clear();
-        policyNumberField.clear();
-        startDatePicker.setValue(null);
-        endDatePicker.setValue(null);
-        coverageArea.clear();
-        statusLabel.setText("Policy form cleared.");
+        if (policyVehicleCombo != null) policyVehicleCombo.setValue(null);
+        if (insuranceCompanyField != null) insuranceCompanyField.clear();
+        if (policyNumberField != null) policyNumberField.clear();
+        if (startDatePicker != null) startDatePicker.setValue(null);
+        if (endDatePicker != null) endDatePicker.setValue(null);
+        if (coverageArea != null) coverageArea.clear();
+        if (statusLabel != null) statusLabel.setText("📝 Policy form cleared. Ready for new entry.");
     }
 
     @FXML
     public void clearClaimForm() {
-        claimPolicyCombo.setValue(null);
-        claimAmountField.clear();
+        if (claimPolicyCombo != null) claimPolicyCombo.setValue(null);
+        if (claimAmountField != null) claimAmountField.clear();
         if (claimDescriptionArea != null) claimDescriptionArea.clear();
-        statusLabel.setText("Claim form cleared.");
+        if (statusLabel != null) statusLabel.setText("📝 Claim form cleared. Ready for new claim.");
+    }
+
+    // ==================== REFRESH ====================
+    @FXML
+    public void handleRefresh() {
+        loadPolicies();
+        loadClaims();
+        loadQueries();
+        loadRealUpdates();
+        if (pagination != null) pagination.setPageFactory(this::createPaginationPage);
+        if (statusLabel != null) statusLabel.setText("🔄 All data refreshed successfully!");
     }
 
     // ==================== MENU HANDLERS ====================
-    @FXML private void handleLogout() { navigateToLogin(); }
-    @FXML private void handleExit() { ((Stage) statusLabel.getScene().getWindow()).close(); }
-    @FXML private void handleAbout() {
+    @FXML
+    private void handleLogout() {
+        navigateToLogin();
+    }
+
+    @FXML
+    private void handleExit() {
+        if (statusLabel != null && statusLabel.getScene() != null) {
+            ((Stage) statusLabel.getScene().getWindow()).close();
+        }
+    }
+
+    @FXML
+    private void handleAbout() {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("About");
         alert.setHeaderText("Vehicle Identification System");
-        alert.setContentText("Insurance Dashboard v1.0\n\nFeatures:\n- Vehicle dropdown for policies\n- Policy dropdown for claims\n- Approve/Reject claim buttons\n- ScrollPane with policy updates\n- Pagination\n- Progress indicators\n- DropShadow & FadeTransition");
+        alert.setContentText("Insurance Dashboard\n\n" +
+                "Features:\n" +
+                "✓ Add Insurance Policies\n" +
+                "✓ Manage Claims (Approve/Reject)\n" +
+                "✓ Respond to Customer Queries\n" +
+                "✓ ScrollPane with Policy Updates (25+ items)\n" +
+                "✓ Pagination (5 records per page)\n" +
+                "✓ Progress Bar & Indicator\n" +
+                "✓ DropShadow Effect: Add Policy, Approve, Reject, Send Response\n" +
+                "✓ FadeTransition Effect: Refresh buttons");
         alert.showAndWait();
     }
 
@@ -563,7 +761,9 @@ public class InsuranceController implements Initializable {
             Stage stage = (Stage) statusLabel.getScene().getWindow();
             stage.setScene(new Scene(root, 600, 500));
             stage.show();
-        } catch (Exception e) { e.printStackTrace(); }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     // ==================== INNER CLASSES ====================
@@ -575,9 +775,15 @@ public class InsuranceController implements Initializable {
         private final String startDate;
         private final String endDate;
         private final String vehicleReg;
+
         public PolicyItem(int id, int vid, String company, String polNum, String start, String end, String reg) {
-            this.policyId = id; this.vehicleId = vid; this.insuranceCompany = company;
-            this.policyNumber = polNum; this.startDate = start; this.endDate = end; this.vehicleReg = reg;
+            this.policyId = id;
+            this.vehicleId = vid;
+            this.insuranceCompany = company;
+            this.policyNumber = polNum;
+            this.startDate = start;
+            this.endDate = end;
+            this.vehicleReg = reg;
         }
         public int getPolicyId() { return policyId; }
         public int getVehicleId() { return vehicleId; }
@@ -595,9 +801,14 @@ public class InsuranceController implements Initializable {
         private final String claimDate;
         private final double claimAmount;
         private final String status;
+
         public ClaimItem(int id, int pid, String desc, String date, double amt, String stat) {
-            this.claimId = id; this.policyId = pid; this.description = desc;
-            this.claimDate = date; this.claimAmount = amt; this.status = stat;
+            this.claimId = id;
+            this.policyId = pid;
+            this.description = desc;
+            this.claimDate = date;
+            this.claimAmount = amt;
+            this.status = stat;
         }
         public int getClaimId() { return claimId; }
         public int getPolicyId() { return policyId; }
@@ -614,9 +825,14 @@ public class InsuranceController implements Initializable {
         private final String queryDate;
         private final String queryText;
         private final String responseText;
+
         public QueryItem(int id, String cust, String veh, String date, String text, String resp) {
-            this.queryId = id; this.customerName = cust; this.vehicleReg = veh;
-            this.queryDate = date; this.queryText = text; this.responseText = resp;
+            this.queryId = id;
+            this.customerName = cust;
+            this.vehicleReg = veh;
+            this.queryDate = date;
+            this.queryText = text;
+            this.responseText = resp;
         }
         public int getQueryId() { return queryId; }
         public String getCustomerName() { return customerName; }

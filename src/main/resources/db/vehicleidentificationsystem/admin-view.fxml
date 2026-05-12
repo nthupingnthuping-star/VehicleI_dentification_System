@@ -1,114 +1,264 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.effect.DropShadow?>
 
-<VBox spacing="10" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="db.vehicleidentificationsystem.controllers.AdminController" style="-fx-background-color: #2c3e50;">
+<BorderPane xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="db.vehicleidentificationsystem.controllers.AdminController"
+            style="-fx-background-color: #2c3e50;">
 
-    <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+    <top>
+        <MenuBar style="-fx-background-color: #1a252f;">
+            <Menu text="File" style="-fx-text-fill: white;">
+                <MenuItem text="Logout" onAction="#handleLogout" style="-fx-background-color: #2c3e50; -fx-text-fill: white;"/>
+                <MenuItem text="Exit" onAction="#handleExit" style="-fx-background-color: #2c3e50; -fx-text-fill: white;"/>
+            </Menu>
+            <Menu text="Vehicle" style="-fx-text-fill: white;">
+                <MenuItem text="Add Vehicle" onAction="#handleAddVehicle" style="-fx-background-color: #2c3e50; -fx-text-fill: white;"/>
+                <MenuItem text="Delete Vehicle" onAction="#handleDeleteVehicle" style="-fx-background-color: #2c3e50; -fx-text-fill: white;"/>
+            </Menu>
+            <Menu text="User" style="-fx-text-fill: white;">
+                <MenuItem text="Add User" onAction="#handleAddUser" style="-fx-background-color: #2c3e50; -fx-text-fill: white;"/>
+                <MenuItem text="Delete User" onAction="#handleDeleteUser" style="-fx-background-color: #2c3e50; -fx-text-fill: white;"/>
+                <MenuItem text="My Profile" onAction="#handleMyProfile" style="-fx-background-color: #2c3e50; -fx-text-fill: white;"/>
+            </Menu>
+            <Menu text="Help" style="-fx-text-fill: white;">
+                <MenuItem text="About" onAction="#handleAbout" style="-fx-background-color: #2c3e50; -fx-text-fill: white;"/>
+            </Menu>
+        </MenuBar>
+    </top>
 
-    <!-- MENU BAR -->
-    <MenuBar>
-        <Menu text="File">
-            <MenuItem text="Logout" onAction="#handleLogout"/>
-            <MenuItem text="Exit" onAction="#handleExit"/>
-        </Menu>
-        <Menu text="Admin">
-            <MenuItem text="Manage Users" onAction="#refreshUsers"/>
-            <MenuItem text="Refresh" onAction="#refreshUsers"/>
-        </Menu>
-        <Menu text="Help">
-            <MenuItem text="About" onAction="#handleAbout"/>
-        </Menu>
-    </MenuBar>
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE" style="-fx-background-color: #2c3e50;">
+            <style>
+                .tab-pane .tab-header-area .tab-header-background {
+                -fx-background-color: #1a252f;
+                }
+                .tab-pane .tab {
+                -fx-background-color: #34495e;
+                -fx-text-fill: white;
+                }
+                .tab-pane .tab:selected {
+                -fx-background-color: #3498db;
+                }
+                .tab-pane .tab .tab-label {
+                -fx-text-fill: white;
+                -fx-font-weight: bold;
+                }
+            </style>
 
-    <Label text="Admin Dashboard" style="-fx-text-fill: white; -fx-font-size: 24px; -fx-font-weight: bold;"/>
+            <!-- ========== VEHICLES TAB ========== -->
+            <Tab text="Vehicles" closable="false">
+                <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #2c3e50;">
+                    <HBox spacing="10">
+                        <Button text="Add Vehicle" onAction="#handleAddVehicle"
+                                style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                        <Button fx:id="deleteVehicleBtn" text="Delete Vehicle" onAction="#handleDeleteVehicle"
+                                style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                        <Button fx:id="refreshVehiclesBtn" text="Refresh" onAction="#handleRefreshVehicles"
+                                style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <TextField fx:id="searchField" promptText="Search vehicle..." prefWidth="180"
+                                   style="-fx-background-radius: 5; -fx-padding: 8; -fx-border-color: #bdc3c7; -fx-background-color: #ecf0f1;"/>
+                        <Button text="Search" onAction="#handleSearchVehicles"
+                                style="-fx-background-color: #2980b9; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                    </HBox>
 
-    <TabPane>
-        <!-- TAB 1: Manage Users with SCROLLPANE -->
-        <Tab text="Manage Users" closable="false">
-            <VBox spacing="10">
-                <padding><Insets top="10"/></padding>
-                <ScrollPane fitToWidth="true" prefHeight="500">
-                    <TableView fx:id="userTable" prefHeight="600" prefWidth="1000">
+                    <TableView fx:id="vehicleTable" prefHeight="450"
+                               style="-fx-border-color: #34495e; -fx-border-radius: 5; -fx-background-color: white;">
                         <columns>
-                            <TableColumn fx:id="colUserId" text="User ID" prefWidth="80"/>
-                            <TableColumn fx:id="colUserName" text="Name" prefWidth="150"/>
-                            <TableColumn fx:id="colUserRole" text="Role" prefWidth="120"/>
-                            <TableColumn fx:id="colUserStatus" text="Status" prefWidth="100"/>
+                            <TableColumn fx:id="colVehicleId" text="ID" prefWidth="50"/>
+                            <TableColumn fx:id="colRegNumber" text="Registration" prefWidth="130"/>
+                            <TableColumn fx:id="colMake" text="Make" prefWidth="100"/>
+                            <TableColumn fx:id="colModel" text="Model" prefWidth="100"/>
+                            <TableColumn fx:id="colYear" text="Year" prefWidth="60"/>
+                            <TableColumn fx:id="colOwnerName" text="Owner" prefWidth="180"/>
                         </columns>
                     </TableView>
-                </ScrollPane>
-                <Button text="Refresh" onAction="#refreshUsers" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 15;"/>
-            </VBox>
-        </Tab>
 
-        <!-- TAB 2: System Logs with SCROLLPANE -->
-        <Tab text="System Logs" closable="false">
-            <VBox spacing="10">
-                <padding><Insets top="10"/></padding>
-                <Label text="System Activity Logs" style="-fx-text-fill: white; -fx-font-size: 14px;"/>
-                <ScrollPane fitToWidth="true" prefHeight="500">
-                    <VBox fx:id="logContainer" spacing="5"/>
-                </ScrollPane>
-            </VBox>
-        </Tab>
+                    <HBox alignment="CENTER_RIGHT">
+                        <Pagination fx:id="vehiclePagination" pageCount="5" maxPageIndicatorCount="5"
+                                    style="-fx-background-color: #2c3e50;"/>
+                    </HBox>
+                </VBox>
+            </Tab>
 
-        <!-- TAB 3: Customer Queries with SCROLLPANE -->
-        <Tab text="Customer Queries" closable="false">
-            <VBox spacing="10">
-                <padding><Insets top="10"/></padding>
-                <ScrollPane fitToWidth="true" prefHeight="400">
-                    <TableView fx:id="queriesTable" prefHeight="500" prefWidth="1000">
+            <!-- ========== USERS TAB ========== -->
+            <Tab text="Users" closable="false">
+                <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #2c3e50;">
+                    <HBox spacing="10">
+                        <Button text="Add User" onAction="#handleAddUser"
+                                style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                        <Button text="Delete User" onAction="#handleDeleteUser"
+                                style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                        <Button text="Refresh" onAction="#handleRefreshUsers"
+                                style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                    </HBox>
+
+                    <TableView fx:id="userTable" prefHeight="450"
+                               style="-fx-border-color: #34495e; -fx-border-radius: 5; -fx-background-color: white;">
                         <columns>
-                            <TableColumn fx:id="colQueryId" text="Query ID" prefWidth="60"/>
-                            <TableColumn fx:id="colQueryCustomer" text="Customer" prefWidth="120"/>
+                            <TableColumn fx:id="colUserId" text="ID" prefWidth="50"/>
+                            <TableColumn fx:id="colUsername" text="Username" prefWidth="120"/>
+                            <TableColumn fx:id="colFullName" text="Full Name" prefWidth="150"/>
+                            <TableColumn fx:id="colUserRole" text="Role" prefWidth="100"/>
+                            <TableColumn fx:id="colUserEmail" text="Email" prefWidth="180"/>
+                            <TableColumn fx:id="colUserPhone" text="Phone" prefWidth="120"/>
+                        </columns>
+                    </TableView>
+
+                    <HBox alignment="CENTER_RIGHT">
+                        <Pagination fx:id="userPagination" pageCount="5" maxPageIndicatorCount="5"
+                                    style="-fx-background-color: #2c3e50;"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+
+            <!-- ========== WORKSHOP TAB ========== -->
+            <Tab text="Workshop" closable="false">
+                <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #2c3e50;">
+                    <Button text="Refresh" onAction="#handleRefreshWorkshop"
+                            style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+
+                    <TableView fx:id="workshopTable" prefHeight="450"
+                               style="-fx-border-color: #34495e; -fx-border-radius: 5; -fx-background-color: white;">
+                        <columns>
+                            <TableColumn fx:id="colServiceId" text="ID" prefWidth="80"/>
+                            <TableColumn fx:id="colServiceVehicle" text="Vehicle" prefWidth="150"/>
+                            <TableColumn fx:id="colServiceType" text="Service Type" prefWidth="150"/>
+                            <TableColumn fx:id="colServiceDate" text="Date" prefWidth="100"/>
+                            <TableColumn fx:id="colServiceCost" text="Cost ($)" prefWidth="80"/>
+                            <TableColumn fx:id="colServiceStatus" text="Status" prefWidth="100"/>
+                        </columns>
+                    </TableView>
+
+                    <HBox alignment="CENTER_RIGHT">
+                        <Pagination fx:id="workshopPagination" pageCount="5" maxPageIndicatorCount="5"
+                                    style="-fx-background-color: #2c3e50;"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+
+            <!-- ========== CUSTOMER TAB ========== -->
+            <Tab text="Customer" closable="false">
+                <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #2c3e50;">
+                    <Button text="Refresh" onAction="#handleRefreshCustomer"
+                            style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+
+                    <TableView fx:id="customerTable" prefHeight="450"
+                               style="-fx-border-color: #34495e; -fx-border-radius: 5; -fx-background-color: white;">
+                        <columns>
+                            <TableColumn fx:id="colQueryId" text="ID" prefWidth="80"/>
+                            <TableColumn fx:id="colQueryCustomer" text="Customer" prefWidth="150"/>
                             <TableColumn fx:id="colQueryVehicle" text="Vehicle" prefWidth="120"/>
                             <TableColumn fx:id="colQueryDate" text="Date" prefWidth="100"/>
-                            <TableColumn fx:id="colQueryText" text="Question" prefWidth="300"/>
-                            <TableColumn fx:id="colQueryResponse" text="Response" prefWidth="300"/>
+                            <TableColumn fx:id="colQueryText" text="Question" prefWidth="250"/>
+                            <TableColumn fx:id="colQueryStatus" text="Status" prefWidth="100"/>
                         </columns>
                     </TableView>
-                </ScrollPane>
-                <HBox spacing="10">
-                    <TextArea fx:id="responseArea" promptText="Write response here..." prefHeight="80" prefWidth="800"/>
-                    <Button text="Send Response" onAction="#sendResponse" style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-padding: 8 15;"/>
-                </HBox>
-                <Button text="Refresh Queries" onAction="#loadQueries" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 15;"/>
-            </VBox>
-        </Tab>
 
-        <!-- TAB 4: System Statistics with PROGRESS + PAGINATION + EFFECTS -->
-        <Tab text="System Statistics" closable="false">
-            <VBox spacing="20">
-                <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+                    <HBox alignment="CENTER_RIGHT">
+                        <Pagination fx:id="customerPagination" pageCount="5" maxPageIndicatorCount="5"
+                                    style="-fx-background-color: #2c3e50;"/>
+                    </HBox>
+                </VBox>
+            </Tab>
 
-                <!-- PROGRESS INDICATORS -->
-                <Label text="User Engagement" style="-fx-text-fill: white; -fx-font-size: 14px;"/>
-                <ProgressBar fx:id="progressBar" prefWidth="400" progress="0.0"/>
-                <ProgressIndicator fx:id="progressIndicator" progress="0.0"/>
-                <Button text="Update Stats" onAction="#startProgress" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 15;"/>
+            <!-- ========== INSURANCE TAB ========== -->
+            <Tab text="Insurance" closable="false">
+                <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #2c3e50;">
+                    <Button text="Refresh" onAction="#handleRefreshInsurance"
+                            style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
 
-                <!-- PAGINATION -->
-                <Label text="Users (Pagination - 5 per page)" style="-fx-text-fill: white; -fx-font-size: 14px;"/>
-                <Pagination fx:id="pagination" pageCount="5" maxPageIndicatorCount="5" prefHeight="350"/>
+                    <TableView fx:id="insuranceTable" prefHeight="450"
+                               style="-fx-border-color: #34495e; -fx-border-radius: 5; -fx-background-color: white;">
+                        <columns>
+                            <TableColumn fx:id="colPolicyId" text="ID" prefWidth="80"/>
+                            <TableColumn fx:id="colPolicyVehicle" text="Vehicle" prefWidth="150"/>
+                            <TableColumn fx:id="colInsuranceCompany" text="Company" prefWidth="150"/>
+                            <TableColumn fx:id="colPolicyNumber" text="Policy #" prefWidth="120"/>
+                            <TableColumn fx:id="colPolicyExpiry" text="Expiry Date" prefWidth="100"/>
+                            <TableColumn fx:id="colPolicyStatus" text="Status" prefWidth="100"/>
+                        </columns>
+                    </TableView>
 
-                <!-- VISUAL EFFECTS -->
-                <Label text="Visual Effects Demo" style="-fx-text-fill: white; -fx-font-size: 14px;"/>
-                <HBox spacing="20">
-                    <Button fx:id="shadowButton" text="DropShadow Effect" style="-fx-background-color: #9b59b6; -fx-text-fill: white; -fx-padding: 10;">
-                        <effect>
-                            <DropShadow radius="10" color="black" offsetX="3" offsetY="3"/>
-                        </effect>
-                    </Button>
-                    <Button fx:id="fadeButton" text="Fading Button" style="-fx-background-color: #e67e22; -fx-text-fill: white; -fx-padding: 10;"/>
-                </HBox>
-            </VBox>
-        </Tab>
-    </TabPane>
+                    <HBox alignment="CENTER_RIGHT">
+                        <Pagination fx:id="insurancePagination" pageCount="5" maxPageIndicatorCount="5"
+                                    style="-fx-background-color: #2c3e50;"/>
+                    </HBox>
+                </VBox>
+            </Tab>
 
-    <Label fx:id="statusLabel" text="Ready" style="-fx-text-fill: #bdc3c7; -fx-font-size: 12px;"/>
+            <!-- ========== POLICE TAB ========== -->
+            <Tab text="Police" closable="false">
+                <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #2c3e50;">
+                    <Button text="Refresh" onAction="#handleRefreshPolice"
+                            style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
 
-</VBox>
+                    <TableView fx:id="policeTable" prefHeight="450"
+                               style="-fx-border-color: #34495e; -fx-border-radius: 5; -fx-background-color: white;">
+                        <columns>
+                            <TableColumn fx:id="colViolationId" text="ID" prefWidth="80"/>
+                            <TableColumn fx:id="colViolationVehicle" text="Vehicle" prefWidth="150"/>
+                            <TableColumn fx:id="colViolationType" text="Violation Type" prefWidth="150"/>
+                            <TableColumn fx:id="colFineAmount" text="Fine ($)" prefWidth="80"/>
+                            <TableColumn fx:id="colViolationDate" text="Date" prefWidth="100"/>
+                            <TableColumn fx:id="colViolationStatus" text="Status" prefWidth="100"/>
+                        </columns>
+                    </TableView>
+
+                    <HBox alignment="CENTER_RIGHT">
+                        <Pagination fx:id="policePagination" pageCount="5" maxPageIndicatorCount="5"
+                                    style="-fx-background-color: #2c3e50;"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+
+            <!-- ========== RECORDS TAB ========== -->
+            <Tab text="Records" closable="false">
+                <SplitPane dividerPositions="0.35" style="-fx-background-color: #2c3e50;">
+
+                    <!-- Left Panel: Progress Indicators and Visual Effects -->
+                    <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #34495e; -fx-border-radius: 10; -fx-background-radius: 10;">
+
+                        <Label text="📊 System Loading Progress" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #3498db;"/>
+
+                        <Label text="Data Loading Status" style="-fx-text-fill: #ecf0f1; -fx-font-size: 12px;"/>
+                        <ProgressBar fx:id="progressBar" prefWidth="250" progress="0.0"
+                                     style="-fx-accent: #27ae60; -fx-background-radius: 5;"/>
+                        <ProgressIndicator fx:id="progressIndicator" progress="0.0"
+                                           style="-fx-progress-color: #27ae60;"/>
+                        <Label fx:id="progressLabel" text="Waiting to start..." style="-fx-text-fill: #bdc3c7; -fx-font-size: 12px;"/>
+
+                        <Separator style="-fx-background-color: #1a252f;"/>
+
+                        <Label text="🔄 Manual Progress Update" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #e67e22;"/>
+                        <Button fx:id="updateProgressBtn" text="Update Progress" onAction="#startProgress"
+                                style="-fx-background-color: #e67e22; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+
+                        <Separator style="-fx-background-color: #1a252f;"/>
+
+                        <Label text="📈 System Statistics" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #2ecc71;"/>
+                        <Label fx:id="statusLabel" text="Ready" style="-fx-text-fill: #bdc3c7; -fx-font-size: 12px; -fx-wrap-text: true;"/>
+
+                    </VBox>
+
+                    <!-- Right Panel: ScrollPane with 25+ Records -->
+                    <VBox spacing="10" style="-fx-padding: 20; -fx-background-color: #2c3e50; -fx-border-radius: 8;">
+                        <Label text="📜 System Records (25+ items)" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2ecc71;"/>
+                        <Label text="Scroll to view all records" style="-fx-text-fill: #7f8c8d; -fx-font-size: 11px;"/>
+                        <ScrollPane fx:id="scrollPane" fitToWidth="true" prefHeight="450"
+                                    style="-fx-background-color: #34495e; -fx-border-color: #1a252f; -fx-border-radius: 5;">
+                            <VBox fx:id="dummyBox" spacing="8" style="-fx-padding: 15;"/>
+                        </ScrollPane>
+                    </VBox>
+
+                </SplitPane>
+            </Tab>
+
+        </TabPane>
+    </center>
+
+</BorderPane>

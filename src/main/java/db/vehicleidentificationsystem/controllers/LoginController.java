@@ -3,18 +3,14 @@ package db.vehicleidentificationsystem.controllers;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import db.vehicleidentificationsystem.database.DatabaseConnection;
-import db.vehicleidentificationsystem.utils.SessionManager;
 
 import java.net.URL;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ResourceBundle;
 
 public class LoginController implements Initializable {
@@ -28,6 +24,7 @@ public class LoginController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         roleComboBox.getItems().addAll("ADMIN", "CUSTOMER", "WORKSHOP", "POLICE", "INSURANCE");
+        roleComboBox.setValue("ADMIN");
     }
 
     @FXML
@@ -50,43 +47,23 @@ public class LoginController implements Initializable {
             pstmt.setString(2, password);
             pstmt.setString(3, role);
 
-            try (ResultSet rs = pstmt.executeQuery()) {
-                if (rs.next()) {
-                    int userId = rs.getInt("id");
-                    String dbRole = rs.getString("role");
-
-                    SessionManager.setCurrentUser(userId, username, dbRole);
-                    statusLabel.setText("Login successful!");
-                    navigateToDashboard(dbRole);
-                } else {
-                    statusLabel.setText("Invalid credentials");
-                }
+            ResultSet rs = pstmt.executeQuery();
+            if (rs.next()) {
+                int userId = rs.getInt("id");
+                String dbRole = rs.getString("role");
+                statusLabel.setText("Login successful!");
+                openDashboard(dbRole, userId);
+            } else {
+                statusLabel.setText("Invalid credentials");
             }
+            rs.close();
         } catch (SQLException e) {
             statusLabel.setText("Database error: " + e.getMessage());
             e.printStackTrace();
         }
     }
 
-    @FXML
-    private void handleRegister() {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/db/vehicleidentificationsystem/register-view.fxml"));
-            VBox root = loader.load();
-            Scene scene = new Scene(root, 600, 500);
-            String css = getClass().getResource("/db/vehicleidentificationsystem/style.css").toExternalForm();
-            if (css != null) scene.getStylesheets().add(css);
-            Stage stage = (Stage) loginButton.getScene().getWindow();
-            stage.setScene(scene);
-            stage.setTitle("Register - Vehicle Identification System");
-            stage.show();
-        } catch (Exception e) {
-            e.printStackTrace();
-            statusLabel.setText("Error loading registration: " + e.getMessage());
-        }
-    }
-
-    private void navigateToDashboard(String role) {
+    private void openDashboard(String role, int userId) {
         String fxmlFile;
         switch (role.toUpperCase()) {
             case "ADMIN":
@@ -109,20 +86,14 @@ public class LoginController implements Initializable {
                 return;
         }
 
-        // DEBUG: Print the path being loaded
-        System.out.println("=== DEBUG ===");
-        System.out.println("Looking for FXML: " + fxmlFile);
-        System.out.println("Resource URL: " + getClass().getResource(fxmlFile));
-
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlFile));
-            VBox root = loader.load();
+            Parent root = loader.load();
 
-            // Inject current user ID into the dashboard controller
             Object controller = loader.getController();
-            int userId = SessionManager.getCurrentUserId();
-
-            if (controller instanceof CustomerController) {
+            if (controller instanceof AdminController) {
+                ((AdminController) controller).setCurrentUserId(userId);
+            } else if (controller instanceof CustomerController) {
                 ((CustomerController) controller).setCurrentUserId(userId);
             } else if (controller instanceof WorkshopController) {
                 ((WorkshopController) controller).setCurrentUserId(userId);
@@ -130,24 +101,30 @@ public class LoginController implements Initializable {
                 ((PoliceController) controller).setCurrentUserId(userId);
             } else if (controller instanceof InsuranceController) {
                 ((InsuranceController) controller).setCurrentUserId(userId);
-            } else if (controller instanceof AdminController) {
-                ((AdminController) controller).setCurrentUserId(userId);
             }
 
-            Scene scene = new Scene(root, 1000, 700);
-            String css = getClass().getResource("/db/vehicleidentificationsystem/style.css").toExternalForm();
-            if (css != null) scene.getStylesheets().add(css);
-
             Stage stage = (Stage) loginButton.getScene().getWindow();
-            stage.setScene(scene);
+            stage.setScene(new Scene(root, 1200, 700));
             stage.setTitle(role + " Dashboard - Vehicle Identification System");
             stage.show();
-            statusLabel.setText("Dashboard loaded successfully!");
-
+            statusLabel.setText("Dashboard loaded!");
         } catch (Exception e) {
-            System.out.println("=== ERROR ===");
             e.printStackTrace();
             statusLabel.setText("Error loading dashboard: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void handleRegister() {
+        try {
+            Parent root = FXMLLoader.load(getClass().getResource("/db/vehicleidentificationsystem/register-view.fxml"));
+            Stage stage = (Stage) loginButton.getScene().getWindow();
+            stage.setScene(new Scene(root, 600, 500));
+            stage.setTitle("Register - Vehicle Identification System");
+            stage.show();
+        } catch (Exception e) {
+            e.printStackTrace();
+            statusLabel.setText("Error: " + e.getMessage());
         }
     }
 }

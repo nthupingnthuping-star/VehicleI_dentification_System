@@ -8,7 +8,9 @@ import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import db.vehicleidentificationsystem.database.DatabaseConnection;
@@ -64,10 +66,16 @@ public class PoliceController implements Initializable {
     @FXML private ProgressIndicator progressIndicator;
     @FXML private VBox reportsContainer;
     @FXML private Pagination pagination;
-    @FXML private Button shadowButton;
-    @FXML private Button fadeButton;
-
     @FXML private Label statusLabel;
+
+    // Existing buttons for effects
+    @FXML private Button searchBtn;
+    @FXML private Button addReportBtn;
+    @FXML private Button addViolationBtn;
+    @FXML private Button markAsPaidBtn;
+    @FXML private Button sendResponseBtn;
+    @FXML private Button refreshQueriesBtn;
+    @FXML private Button updateProgressBtn;
 
     private int currentUserId = -1;
 
@@ -106,20 +114,158 @@ public class PoliceController implements Initializable {
         // Load real data into ScrollPane
         loadRealReportsIntoScrollPane();
 
-        // Setup Pagination with larger size
+        // Setup Pagination - removed deprecated CONSTRAINED_RESIZE_POLICY
         pagination.setPageCount(5);
         pagination.setMaxPageIndicatorCount(5);
         pagination.setPageFactory(this::createPaginationPage);
 
-        // Setup FadeTransition
-        setupFadeTransition();
+        // Apply Visual Effects to existing buttons
+        applyDropShadowToButtons();
+        applyFadeTransitionToButtons();
 
         loadOutstandingViolations();
         loadQueries();
         updateProgress();
     }
 
-    // ==================== LOAD VEHICLE DROPDOWNS ====================
+    // ==================== DROP SHADOW EFFECT ON EXISTING BUTTONS ====================
+    private void applyDropShadowToButtons() {
+        // DropShadow on Search button
+        if (searchBtn != null) {
+            DropShadow shadow = new DropShadow();
+            shadow.setRadius(10);
+            shadow.setOffsetX(4);
+            shadow.setOffsetY(4);
+            shadow.setColor(Color.rgb(0, 0, 0, 0.5));
+            searchBtn.setEffect(shadow);
+
+            searchBtn.setOnMouseEntered(e -> {
+                DropShadow bigger = new DropShadow();
+                bigger.setRadius(15);
+                bigger.setOffsetX(6);
+                bigger.setOffsetY(6);
+                bigger.setColor(Color.rgb(0, 0, 0, 0.6));
+                searchBtn.setEffect(bigger);
+            });
+            searchBtn.setOnMouseExited(e -> searchBtn.setEffect(shadow));
+        }
+
+        // DropShadow on Add Report button
+        if (addReportBtn != null) {
+            DropShadow shadow = new DropShadow();
+            shadow.setRadius(10);
+            shadow.setOffsetX(4);
+            shadow.setOffsetY(4);
+            shadow.setColor(Color.rgb(0, 0, 0, 0.5));
+            addReportBtn.setEffect(shadow);
+
+            addReportBtn.setOnMouseEntered(e -> {
+                DropShadow bigger = new DropShadow();
+                bigger.setRadius(15);
+                bigger.setOffsetX(6);
+                bigger.setOffsetY(6);
+                bigger.setColor(Color.rgb(0, 0, 0, 0.6));
+                addReportBtn.setEffect(bigger);
+            });
+            addReportBtn.setOnMouseExited(e -> addReportBtn.setEffect(shadow));
+        }
+
+        // DropShadow on Add Violation button
+        if (addViolationBtn != null) {
+            DropShadow shadow = new DropShadow();
+            shadow.setRadius(10);
+            shadow.setOffsetX(4);
+            shadow.setOffsetY(4);
+            shadow.setColor(Color.rgb(0, 0, 0, 0.5));
+            addViolationBtn.setEffect(shadow);
+
+            addViolationBtn.setOnMouseEntered(e -> {
+                DropShadow bigger = new DropShadow();
+                bigger.setRadius(15);
+                bigger.setOffsetX(6);
+                bigger.setOffsetY(6);
+                bigger.setColor(Color.rgb(0, 0, 0, 0.6));
+                addViolationBtn.setEffect(bigger);
+            });
+            addViolationBtn.setOnMouseExited(e -> addViolationBtn.setEffect(shadow));
+        }
+
+        // DropShadow on Mark as Paid button
+        if (markAsPaidBtn != null) {
+            DropShadow shadow = new DropShadow();
+            shadow.setRadius(10);
+            shadow.setOffsetX(4);
+            shadow.setOffsetY(4);
+            shadow.setColor(Color.rgb(0, 0, 0, 0.5));
+            markAsPaidBtn.setEffect(shadow);
+
+            markAsPaidBtn.setOnMouseEntered(e -> {
+                DropShadow bigger = new DropShadow();
+                bigger.setRadius(15);
+                bigger.setOffsetX(6);
+                bigger.setOffsetY(6);
+                bigger.setColor(Color.rgb(0, 0, 0, 0.6));
+                markAsPaidBtn.setEffect(bigger);
+            });
+            markAsPaidBtn.setOnMouseExited(e -> markAsPaidBtn.setEffect(shadow));
+        }
+
+        // DropShadow on Send Response button
+        if (sendResponseBtn != null) {
+            DropShadow shadow = new DropShadow();
+            shadow.setRadius(10);
+            shadow.setOffsetX(4);
+            shadow.setOffsetY(4);
+            shadow.setColor(Color.rgb(0, 0, 0, 0.5));
+            sendResponseBtn.setEffect(shadow);
+
+            sendResponseBtn.setOnMouseEntered(e -> {
+                DropShadow bigger = new DropShadow();
+                bigger.setRadius(15);
+                bigger.setOffsetX(6);
+                bigger.setOffsetY(6);
+                bigger.setColor(Color.rgb(0, 0, 0, 0.6));
+                sendResponseBtn.setEffect(bigger);
+            });
+            sendResponseBtn.setOnMouseExited(e -> sendResponseBtn.setEffect(shadow));
+        }
+    }
+
+    // ==================== FADE TRANSITION ON EXISTING BUTTONS ====================
+    private void applyFadeTransitionToButtons() {
+        // FadeTransition on Refresh Queries button
+        if (refreshQueriesBtn != null) {
+            FadeTransition ft = new FadeTransition(Duration.seconds(1.2), refreshQueriesBtn);
+            ft.setFromValue(1.0);
+            ft.setToValue(0.4);
+            ft.setCycleCount(FadeTransition.INDEFINITE);
+            ft.setAutoReverse(true);
+            ft.play();
+
+            refreshQueriesBtn.setOnMouseEntered(e -> {
+                ft.pause();
+                refreshQueriesBtn.setOpacity(1.0);
+            });
+            refreshQueriesBtn.setOnMouseExited(e -> ft.play());
+        }
+
+        // FadeTransition on Update Progress button
+        if (updateProgressBtn != null) {
+            FadeTransition ft = new FadeTransition(Duration.seconds(1.2), updateProgressBtn);
+            ft.setFromValue(1.0);
+            ft.setToValue(0.4);
+            ft.setCycleCount(FadeTransition.INDEFINITE);
+            ft.setAutoReverse(true);
+            ft.play();
+
+            updateProgressBtn.setOnMouseEntered(e -> {
+                ft.pause();
+                updateProgressBtn.setOpacity(1.0);
+            });
+            updateProgressBtn.setOnMouseExited(e -> ft.play());
+        }
+    }
+
     private void loadVehicleDropdowns() {
         reportVehicleCombo.getItems().clear();
         violationVehicleCombo.getItems().clear();
@@ -134,19 +280,21 @@ public class PoliceController implements Initializable {
                 violationVehicleCombo.getItems().add(item);
             }
             if (reportVehicleCombo.getItems().isEmpty()) {
-                reportVehicleCombo.getItems().add("1 - ABC123");
-                reportVehicleCombo.getItems().add("2 - XYZ789");
-                violationVehicleCombo.getItems().add("1 - ABC123");
-                violationVehicleCombo.getItems().add("2 - XYZ789");
+                reportVehicleCombo.getItems().add("1 - ABC123 (Demo)");
+                reportVehicleCombo.getItems().add("2 - XYZ789 (Demo)");
+                violationVehicleCombo.getItems().add("1 - ABC123 (Demo)");
+                violationVehicleCombo.getItems().add("2 - XYZ789 (Demo)");
             }
         } catch (SQLException e) {
-            statusLabel.setText("Error loading vehicles: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("Error loading vehicles: " + e.getMessage());
         }
     }
 
-    // ==================== SCROLLPANE WITH REAL DATA ====================
     private void loadRealReportsIntoScrollPane() {
+        if (reportsContainer == null) return;
         reportsContainer.getChildren().clear();
+        reportsContainer.setStyle("-fx-background-color: #34495e; -fx-padding: 10;");
+
         String sql = "SELECT report_id, report_date, report_type, description, officer_name FROM police_reports ORDER BY report_date DESC LIMIT 30";
         try (Connection conn = DatabaseConnection.getConnection();
              Statement stmt = conn.createStatement();
@@ -159,19 +307,20 @@ public class PoliceController implements Initializable {
                         " | Type: " + rs.getString("report_type") +
                         " | Officer: " + rs.getString("officer_name");
                 Label reportLabel = new Label(reportText);
-                reportLabel.setStyle("-fx-text-fill: #bdc3c7; -fx-padding: 5; -fx-wrap-text: true;");
+                reportLabel.setStyle("-fx-text-fill: #ecf0f1; -fx-padding: 5; -fx-wrap-text: true; -fx-font-size: 12px;");
                 reportsContainer.getChildren().add(reportLabel);
             }
             if (count == 0) {
-                for (int i = 1; i <= 20; i++) {
+                for (int i = 1; i <= 25; i++) {
                     Label sampleLabel = new Label(i + ". Sample police report - Demo data");
-                    sampleLabel.setStyle("-fx-text-fill: #7f8c8d; -fx-padding: 5;");
+                    sampleLabel.setStyle("-fx-text-fill: #bdc3c7; -fx-padding: 5;");
                     reportsContainer.getChildren().add(sampleLabel);
                 }
             }
-            statusLabel.setText("Loaded " + count + " police reports");
+            if (statusLabel != null) statusLabel.setText("Loaded " + count + " police reports");
         } catch (SQLException e) {
-            for (int i = 1; i <= 20; i++) {
+            if (statusLabel != null) statusLabel.setText("Error loading reports: " + e.getMessage());
+            for (int i = 1; i <= 25; i++) {
                 Label errorLabel = new Label(i + ". Demo report - Database connection placeholder");
                 errorLabel.setStyle("-fx-text-fill: #7f8c8d; -fx-padding: 5;");
                 reportsContainer.getChildren().add(errorLabel);
@@ -179,19 +328,18 @@ public class PoliceController implements Initializable {
         }
     }
 
-    // ==================== PAGINATION with ENLARGED TABLE ====================
     private VBox createPaginationPage(int pageIndex) {
         VBox vbox = new VBox(10);
         vbox.setPadding(new Insets(10));
         vbox.setPrefHeight(400);
         vbox.setPrefWidth(1000);
+        vbox.setStyle("-fx-background-color: #34495e;");
 
         TableView<ViolationItem> table = new TableView<>();
         table.setPrefHeight(370);
         table.setPrefWidth(980);
-        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        table.setStyle("-fx-background-color: #34495e;");
 
-        // Create columns with proper widths
         TableColumn<ViolationItem, Integer> idCol = new TableColumn<>("Violation ID");
         idCol.setPrefWidth(100);
         idCol.setCellValueFactory(cellData ->
@@ -212,7 +360,7 @@ public class PoliceController implements Initializable {
         typeCol.setCellValueFactory(cellData ->
                 new javafx.beans.property.SimpleStringProperty(cellData.getValue().getViolationType()));
 
-        TableColumn<ViolationItem, Double> fineCol = new TableColumn<>("Fine (Kes)");
+        TableColumn<ViolationItem, Double> fineCol = new TableColumn<>("Fine (KES)");
         fineCol.setPrefWidth(120);
         fineCol.setCellValueFactory(cellData ->
                 new javafx.beans.property.SimpleDoubleProperty(cellData.getValue().getFineAmount()).asObject());
@@ -231,83 +379,74 @@ public class PoliceController implements Initializable {
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
-                table.getItems().add(new ViolationItem(
+                ViolationItem item = new ViolationItem(
                         rs.getInt("violation_id"),
                         rs.getInt("vehicle_id"),
                         rs.getDate("violation_date").toString(),
                         rs.getString("violation_type"),
                         rs.getDouble("fine_amount"),
                         rs.getString("status")
-                ));
+                );
+                table.getItems().add(item);
             }
-            statusLabel.setText("Page " + (pageIndex + 1) + ": " + table.getItems().size() + " violations");
+            if (statusLabel != null) statusLabel.setText("Page " + (pageIndex + 1) + ": " + table.getItems().size() + " violations");
         } catch (SQLException e) {
-            statusLabel.setText("Error loading page: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("Error loading page: " + e.getMessage());
         }
 
         vbox.getChildren().add(table);
         return vbox;
     }
 
-    // ==================== PROGRESS INDICATORS ====================
     private void updateProgress() {
         int violationCount = 0;
         try (Connection conn = DatabaseConnection.getConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM violations WHERE status = 'Unpaid'")) {
             if (rs.next()) violationCount = rs.getInt(1);
-        } catch (SQLException e) {}
+        } catch (SQLException e) {
+            if (statusLabel != null) statusLabel.setText("Error loading progress: " + e.getMessage());
+        }
 
-        double progress = Math.min(violationCount / 10.0, 1.0);
-        progressBar.setProgress(progress);
-        progressIndicator.setProgress(progress);
-        statusLabel.setText(String.format("Crime resolution: %.0f%% (%d outstanding)", progress * 100, violationCount));
+        double progress = Math.min(violationCount / 20.0, 1.0);
+        double finalProgress = progress;
+        int finalCount = violationCount;
+        javafx.application.Platform.runLater(() -> {
+            if (progressBar != null) progressBar.setProgress(finalProgress);
+            if (progressIndicator != null) progressIndicator.setProgress(finalProgress);
+            if (statusLabel != null) statusLabel.setText(String.format("Crime resolution: %.0f%% (%d outstanding violations)", finalProgress * 100, finalCount));
+        });
     }
 
     @FXML
     private void startProgress() {
+        if (progressBar == null || progressIndicator == null) return;
+
         progressBar.setProgress(0.0);
         progressIndicator.setProgress(0.0);
 
-        int violationCount = 0;
-        try (Connection conn = DatabaseConnection.getConnection();
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM violations WHERE status = 'Unpaid'")) {
-            if (rs.next()) violationCount = rs.getInt(1);
-        } catch (SQLException e) {}
-
-        double targetProgress = Math.min(violationCount / 10.0, 1.0);
-
         Thread thread = new Thread(() -> {
             double progress = 0.0;
-            while (progress < targetProgress) {
-                progress += 0.01;
-                final double p = progress;
+            while (progress < 1.0) {
+                progress += 0.02;
+                double p = progress;
                 javafx.application.Platform.runLater(() -> {
-                    progressBar.setProgress(p);
-                    progressIndicator.setProgress(p);
-                    statusLabel.setText("Progress: " + String.format("%.0f", p * 100) + "%");
+                    if (progressBar != null) progressBar.setProgress(p);
+                    if (progressIndicator != null) progressIndicator.setProgress(p);
+                    if (statusLabel != null) statusLabel.setText("Loading statistics: " + String.format("%.0f", p * 100) + "%");
                 });
-                try { Thread.sleep(30); } catch (InterruptedException e) {}
+                try { Thread.sleep(80); } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
             }
             javafx.application.Platform.runLater(() -> {
-                statusLabel.setText("Statistics updated!");
+                if (statusLabel != null) statusLabel.setText("Statistics updated!");
+                updateProgress();
                 loadRealReportsIntoScrollPane();
             });
         });
         thread.start();
-    }
-
-    // ==================== FADE TRANSITION ====================
-    private void setupFadeTransition() {
-        if (fadeButton != null) {
-            FadeTransition ft = new FadeTransition(Duration.seconds(1), fadeButton);
-            ft.setFromValue(1.0);
-            ft.setToValue(0.1);
-            ft.setCycleCount(FadeTransition.INDEFINITE);
-            ft.setAutoReverse(true);
-            ft.play();
-        }
     }
 
     public void setCurrentUserId(int userId) {
@@ -315,11 +454,13 @@ public class PoliceController implements Initializable {
         loadQueries();
     }
 
-    // ==================== SEARCH VEHICLE ====================
     @FXML
     public void searchVehicle() {
         String reg = searchRegField.getText();
-        if (reg.isEmpty()) { statusLabel.setText("Enter registration number."); return; }
+        if (reg.isEmpty()) {
+            if (statusLabel != null) statusLabel.setText("Enter registration number.");
+            return;
+        }
         vehicleSearchTable.getItems().clear();
         String sql = "SELECT v.id, v.registration_number, v.make, v.model, v.year, u.username as owner " +
                 "FROM vehicles v LEFT JOIN users u ON v.owner_id = u.id WHERE v.registration_number LIKE ?";
@@ -328,22 +469,22 @@ public class PoliceController implements Initializable {
             pstmt.setString(1, "%" + reg + "%");
             ResultSet rs = pstmt.executeQuery();
             while (rs.next()) {
-                vehicleSearchTable.getItems().add(new VehicleSearchItem(
+                VehicleSearchItem item = new VehicleSearchItem(
                         rs.getInt("id"),
                         rs.getString("registration_number"),
                         rs.getString("make"),
                         rs.getString("model"),
                         rs.getInt("year"),
                         rs.getString("owner") != null ? rs.getString("owner") : "No Owner"
-                ));
+                );
+                vehicleSearchTable.getItems().add(item);
             }
-            statusLabel.setText("Found " + vehicleSearchTable.getItems().size() + " vehicles.");
+            if (statusLabel != null) statusLabel.setText("Found " + vehicleSearchTable.getItems().size() + " vehicles.");
         } catch (SQLException e) {
-            statusLabel.setText("DB error: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("DB error: " + e.getMessage());
         }
     }
 
-    // ==================== ADD REPORT ====================
     @FXML
     public void addReport() {
         String selected = reportVehicleCombo.getValue();
@@ -352,7 +493,7 @@ public class PoliceController implements Initializable {
         String desc = reportDescriptionArea.getText();
 
         if (selected == null || reportType == null || officer.isEmpty()) {
-            statusLabel.setText("Fill all required fields.");
+            if (statusLabel != null) statusLabel.setText("Fill all required fields.");
             return;
         }
 
@@ -365,18 +506,17 @@ public class PoliceController implements Initializable {
             pstmt.setString(3, desc);
             pstmt.setString(4, officer);
             pstmt.executeUpdate();
-            statusLabel.setText("Report added.");
+            if (statusLabel != null) statusLabel.setText("Report added successfully.");
             reportVehicleCombo.setValue(null);
             officerNameField.clear();
             reportDescriptionArea.clear();
             reportTypeCombo.setValue(null);
             loadRealReportsIntoScrollPane();
         } catch (SQLException e) {
-            statusLabel.setText("Error: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("Error: " + e.getMessage());
         }
     }
 
-    // ==================== ADD VIOLATION ====================
     @FXML
     public void addViolation() {
         String selected = violationVehicleCombo.getValue();
@@ -384,12 +524,19 @@ public class PoliceController implements Initializable {
         String fineText = fineAmountField.getText();
 
         if (selected == null || type.isEmpty() || fineText.isEmpty()) {
-            statusLabel.setText("Fill all fields.");
+            if (statusLabel != null) statusLabel.setText("Fill all fields.");
             return;
         }
 
         int vehicleId = Integer.parseInt(selected.split(" - ")[0]);
-        double fine = Double.parseDouble(fineText);
+        double fine;
+        try {
+            fine = Double.parseDouble(fineText);
+        } catch (NumberFormatException e) {
+            if (statusLabel != null) statusLabel.setText("Invalid fine amount.");
+            return;
+        }
+
         String sql = "INSERT INTO violations (vehicle_id, violation_date, violation_type, fine_amount, status) VALUES (?, CURRENT_DATE, ?, ?, 'Unpaid')";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -397,7 +544,7 @@ public class PoliceController implements Initializable {
             pstmt.setString(2, type);
             pstmt.setDouble(3, fine);
             pstmt.executeUpdate();
-            statusLabel.setText("Violation added.");
+            if (statusLabel != null) statusLabel.setText("Violation added.");
             violationVehicleCombo.setValue(null);
             violationTypeField.clear();
             fineAmountField.clear();
@@ -405,11 +552,10 @@ public class PoliceController implements Initializable {
             pagination.setPageFactory(this::createPaginationPage);
             updateProgress();
         } catch (SQLException e) {
-            statusLabel.setText("Error: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("Error: " + e.getMessage());
         }
     }
 
-    // ==================== OUTSTANDING VIOLATIONS ====================
     @FXML
     public void loadOutstandingViolations() {
         violationsTable.getItems().clear();
@@ -418,41 +564,44 @@ public class PoliceController implements Initializable {
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
-                violationsTable.getItems().add(new ViolationItem(
+                ViolationItem item = new ViolationItem(
                         rs.getInt("violation_id"),
                         rs.getInt("vehicle_id"),
                         rs.getDate("violation_date").toString(),
                         rs.getString("violation_type"),
                         rs.getDouble("fine_amount"),
                         rs.getString("status")
-                ));
+                );
+                violationsTable.getItems().add(item);
             }
-            statusLabel.setText("Loaded " + violationsTable.getItems().size() + " outstanding violations.");
+            if (statusLabel != null) statusLabel.setText("Loaded " + violationsTable.getItems().size() + " outstanding violations.");
             updateProgress();
         } catch (SQLException e) {
-            statusLabel.setText("DB error: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("DB error: " + e.getMessage());
         }
     }
 
     @FXML
     public void markAsPaid() {
         ViolationItem selected = violationsTable.getSelectionModel().getSelectedItem();
-        if (selected == null) { statusLabel.setText("Select a violation."); return; }
+        if (selected == null) {
+            if (statusLabel != null) statusLabel.setText("Select a violation to mark as paid.");
+            return;
+        }
         String sql = "UPDATE violations SET status = 'Paid' WHERE violation_id = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, selected.getViolationId());
             pstmt.executeUpdate();
-            statusLabel.setText("Marked as paid.");
+            if (statusLabel != null) statusLabel.setText("Violation #" + selected.getViolationId() + " marked as paid.");
             loadOutstandingViolations();
             pagination.setPageFactory(this::createPaginationPage);
             updateProgress();
         } catch (SQLException e) {
-            statusLabel.setText("Error: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("Error: " + e.getMessage());
         }
     }
 
-    // ==================== CUSTOMER QUERIES ====================
     @FXML
     public void loadQueries() {
         queriesTable.getItems().clear();
@@ -466,18 +615,19 @@ public class PoliceController implements Initializable {
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
-                queriesTable.getItems().add(new QueryItem(
+                QueryItem item = new QueryItem(
                         rs.getInt("query_id"),
                         rs.getString("customer_name"),
                         rs.getString("vehicle_reg"),
                         rs.getDate("query_date").toString(),
                         rs.getString("query_text"),
-                        rs.getString("response_text") != null ? rs.getString("response_text") : "No response"
-                ));
+                        rs.getString("response_text") != null ? rs.getString("response_text") : "No response yet"
+                );
+                queriesTable.getItems().add(item);
             }
-            statusLabel.setText("Loaded " + queriesTable.getItems().size() + " queries.");
+            if (statusLabel != null) statusLabel.setText("Loaded " + queriesTable.getItems().size() + " customer queries.");
         } catch (SQLException e) {
-            statusLabel.setText("Error loading queries: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("Error loading queries: " + e.getMessage());
         }
     }
 
@@ -486,7 +636,7 @@ public class PoliceController implements Initializable {
         QueryItem selected = queriesTable.getSelectionModel().getSelectedItem();
         String response = responseArea.getText();
         if (selected == null || response.isEmpty()) {
-            statusLabel.setText("Select a query and enter a response.");
+            if (statusLabel != null) statusLabel.setText("Select a query and enter a response.");
             return;
         }
         String sql = "UPDATE customer_queries SET response_text = ? WHERE query_id = ?";
@@ -495,22 +645,42 @@ public class PoliceController implements Initializable {
             pstmt.setString(1, response);
             pstmt.setInt(2, selected.getQueryId());
             pstmt.executeUpdate();
-            statusLabel.setText("Response sent.");
+            if (statusLabel != null) statusLabel.setText("Response sent to customer.");
             responseArea.clear();
             loadQueries();
         } catch (SQLException e) {
-            statusLabel.setText("Error: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("Error: " + e.getMessage());
         }
     }
 
-    // ==================== MENU HANDLERS ====================
-    @FXML private void handleLogout() { navigateToLogin(); }
-    @FXML private void handleExit() { ((Stage) statusLabel.getScene().getWindow()).close(); }
-    @FXML private void handleAbout() {
+    @FXML
+    public void handleRefresh() {
+        loadOutstandingViolations();
+        loadQueries();
+        loadRealReportsIntoScrollPane();
+        pagination.setPageFactory(this::createPaginationPage);
+        updateProgress();
+        if (statusLabel != null) statusLabel.setText("All data refreshed!");
+    }
+
+    @FXML
+    private void handleLogout() {
+        navigateToLogin();
+    }
+
+    @FXML
+    private void handleExit() {
+        if (statusLabel != null && statusLabel.getScene() != null) {
+            ((Stage) statusLabel.getScene().getWindow()).close();
+        }
+    }
+
+    @FXML
+    private void handleAbout() {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("About");
         alert.setHeaderText("Vehicle Identification System");
-        alert.setContentText("Police Dashboard v1.0\n\nFeatures:\n- Vehicle dropdowns for reports and violations\n- TableView for vehicles, violations, queries\n- ScrollPane with real police reports\n- ScrollPane around pagination table\n- Pagination for violations (5 per page)\n- Progress Bar & Progress Indicator\n- DropShadow Effect\n- FadeTransition Effect");
+        alert.setContentText("Police Dashboard v2.0\n\nFeatures:\n✓ Vehicle dropdowns for reports and violations\n✓ TableView for vehicles, violations, queries\n✓ ScrollPane with real police reports\n✓ Pagination for violations (5 per page)\n✓ Progress Bar & Progress Indicator\n✓ DropShadow Effect on: Search, Add Report, Add Violation, Mark as Paid, Send Response\n✓ FadeTransition Effect on: Refresh Queries, Update Progress");
         alert.showAndWait();
     }
 
@@ -521,16 +691,27 @@ public class PoliceController implements Initializable {
             Stage stage = (Stage) statusLabel.getScene().getWindow();
             stage.setScene(new Scene(root, 600, 500));
             stage.show();
-        } catch (Exception e) { e.printStackTrace(); }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
-    // ==================== INNER CLASSES ====================
+    // Inner Classes
     public static class VehicleSearchItem {
-        private final int vehicleId; private final String registration; private final String make;
-        private final String model; private final int year; private final String owner;
+        private final int vehicleId;
+        private final String registration;
+        private final String make;
+        private final String model;
+        private final int year;
+        private final String owner;
+
         public VehicleSearchItem(int id, String reg, String make, String model, int year, String owner) {
-            this.vehicleId = id; this.registration = reg; this.make = make;
-            this.model = model; this.year = year; this.owner = owner;
+            this.vehicleId = id;
+            this.registration = reg;
+            this.make = make;
+            this.model = model;
+            this.year = year;
+            this.owner = owner;
         }
         public int getVehicleId() { return vehicleId; }
         public String getRegistration() { return registration; }
@@ -541,11 +722,20 @@ public class PoliceController implements Initializable {
     }
 
     public static class ViolationItem {
-        private final int violationId; private final int vehicleId; private final String violationDate;
-        private final String violationType; private final double fineAmount; private final String status;
+        private final int violationId;
+        private final int vehicleId;
+        private final String violationDate;
+        private final String violationType;
+        private final double fineAmount;
+        private final String status;
+
         public ViolationItem(int id, int vid, String date, String type, double fine, String status) {
-            this.violationId = id; this.vehicleId = vid; this.violationDate = date;
-            this.violationType = type; this.fineAmount = fine; this.status = status;
+            this.violationId = id;
+            this.vehicleId = vid;
+            this.violationDate = date;
+            this.violationType = type;
+            this.fineAmount = fine;
+            this.status = status;
         }
         public int getViolationId() { return violationId; }
         public int getVehicleId() { return vehicleId; }
@@ -556,11 +746,20 @@ public class PoliceController implements Initializable {
     }
 
     public static class QueryItem {
-        private final int queryId; private final String customerName; private final String vehicleReg;
-        private final String queryDate; private final String queryText; private final String responseText;
+        private final int queryId;
+        private final String customerName;
+        private final String vehicleReg;
+        private final String queryDate;
+        private final String queryText;
+        private final String responseText;
+
         public QueryItem(int id, String cust, String veh, String date, String text, String resp) {
-            this.queryId = id; this.customerName = cust; this.vehicleReg = veh;
-            this.queryDate = date; this.queryText = text; this.responseText = resp;
+            this.queryId = id;
+            this.customerName = cust;
+            this.vehicleReg = veh;
+            this.queryDate = date;
+            this.queryText = text;
+            this.responseText = resp;
         }
         public int getQueryId() { return queryId; }
         public String getCustomerName() { return customerName; }

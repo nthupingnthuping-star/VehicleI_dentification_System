@@ -43,7 +43,7 @@
                         </columns>
                     </TableView>
                 </ScrollPane>
-                <Button text="Refresh" onAction="#loadMyVehicles" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 15;"/>
+                <Button fx:id="refreshButton" text="Refresh" onAction="#handleRefresh" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 15; -fx-font-weight: bold;"/>
             </VBox>
         </Tab>
 
@@ -57,7 +57,7 @@
                 <ComboBox fx:id="targetRoleCombo" prefWidth="300" promptText="-- Select Recipient --"/>
                 <Label text="Your Question:" style="-fx-text-fill: white;"/>
                 <TextArea fx:id="queryTextArea" prefHeight="150" promptText="Enter your question..."/>
-                <Button text="Submit Query" onAction="#submitQuery" style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-padding: 8 15;"/>
+                <Button fx:id="submitButton" text="Submit Query" onAction="#submitQuery" style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-padding: 8 15; -fx-font-weight: bold;"/>
             </VBox>
         </Tab>
 
@@ -75,7 +75,7 @@
                         </columns>
                     </TableView>
                 </ScrollPane>
-                <Button text="Refresh" onAction="#loadQueryHistory" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 15;"/>
+                <Button text="Refresh Queries" onAction="#loadQueryHistory" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 15; -fx-font-weight: bold;"/>
             </VBox>
         </Tab>
 
@@ -95,17 +95,7 @@
                 <Label text="Profile Completion" style="-fx-text-fill: white; -fx-font-size: 14px;"/>
                 <ProgressBar fx:id="progressBar" prefWidth="400" progress="0.0"/>
                 <ProgressIndicator fx:id="progressIndicator" progress="0.0"/>
-                <Button text="Update Progress" onAction="#startProgress" style="-fx-background-color: #3498db; -fx-text-fill: white;"/>
-
-                <Label text="Visual Effects" style="-fx-text-fill: white; -fx-font-size: 14px;"/>
-                <HBox spacing="20">
-                    <Button fx:id="shadowButton" text="DropShadow Effect" style="-fx-background-color: #9b59b6; -fx-text-fill: white; -fx-padding: 10;">
-                        <effect>
-                            <DropShadow radius="10" color="black" offsetX="3" offsetY="3"/>
-                        </effect>
-                    </Button>
-                    <Button fx:id="fadeButton" text="Fading Button" style="-fx-background-color: #e67e22; -fx-text-fill: white; -fx-padding: 10;"/>
-                </HBox>
+                <Button text="Update Progress" onAction="#startProgress" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold;"/>
             </VBox>
         </Tab>
     </TabPane>
