@@ -1,11 +1,15 @@
 package db.vehicleidentificationsystem.controllers;
 
 import javafx.animation.FadeTransition;
+import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
+import javafx.scene.chart.*;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.effect.DropShadow;
@@ -46,10 +50,26 @@ public class WorkshopController implements Initializable {
     @FXML private TableColumn<QueryItem, String> colQueryResponse;
     @FXML private TextArea responseArea;
 
+    // Statistics Labels
+    @FXML private Label totalServicesLabel;
+    @FXML private Label totalRevenueLabel;
+    @FXML private Label avgServiceCostLabel;
+    @FXML private Label totalVehiclesServicedLabel;
+
+    // Progress Bars
+    @FXML private ProgressBar servicesProgressBar;
+    @FXML private ProgressBar revenueProgressBar;
+
+    // Charts
+    @FXML private BarChart<String, Number> servicesByTypeChart;
+    @FXML private PieChart revenueByServiceTypeChart;
+    @FXML private BarChart<String, Number> monthlyRevenueChart;
+
     @FXML private ProgressBar progressBar;
     @FXML private ProgressIndicator progressIndicator;
     @FXML private Pagination pagination;
     @FXML private Label statusLabel;
+    @FXML private Button refreshChartBtn;
 
     // Existing buttons for effects
     @FXML private Button registerVehicleBtn;
@@ -60,6 +80,7 @@ public class WorkshopController implements Initializable {
     @FXML private Button refreshQueriesBtn;
     @FXML private Button startProgressBtn;
     @FXML private Button refreshBtn;
+    @FXML private Button updateProgressBtn;
 
     private int currentUserId = -1;
 
@@ -98,12 +119,248 @@ public class WorkshopController implements Initializable {
         loadAllServiceRecords();
         loadQueries();
 
-        if (statusLabel != null) statusLabel.setText("✅ Workshop Dashboard Ready");
+        // Load statistics and charts
+        updateStatistics();
+        loadCharts();
+
+        if (statusLabel != null) statusLabel.setText("Workshop Dashboard Ready");
+    }
+
+    // ==================== UPDATE STATISTICS ====================
+    private void updateStatistics() {
+        new Thread(() -> {
+            try {
+                int totalServices = 0;
+                double totalRevenue = 0;
+                double avgCost = 0;
+                int uniqueVehicles = 0;
+
+                String sql = "SELECT COUNT(*) as count, COALESCE(SUM(cost), 0) as total, COALESCE(AVG(cost), 0) as average, " +
+                        "COUNT(DISTINCT vehicle_id) as unique_vehicles FROM service_records";
+                try (Connection conn = DatabaseConnection.getConnection();
+                     Statement stmt = conn.createStatement();
+                     ResultSet rs = stmt.executeQuery(sql)) {
+                    if (rs.next()) {
+                        totalServices = rs.getInt("count");
+                        totalRevenue = rs.getDouble("total");
+                        avgCost = rs.getDouble("average");
+                        uniqueVehicles = rs.getInt("unique_vehicles");
+                    }
+                }
+
+                int finalTotalServices = totalServices;
+                double finalTotalRevenue = totalRevenue;
+                double finalAvgCost = avgCost;
+                int finalUniqueVehicles = uniqueVehicles;
+
+                // Calculate progress (target: 100 services, 500,000 Maloti revenue)
+                double serviceProgress = Math.min(finalTotalServices / 100.0, 1.0);
+                double revenueProgress = Math.min(finalTotalRevenue / 500000.0, 1.0);
+
+                double finalServiceProgress = serviceProgress;
+                double finalRevenueProgress = revenueProgress;
+
+                Platform.runLater(() -> {
+                    if (totalServicesLabel != null) totalServicesLabel.setText(String.valueOf(finalTotalServices));
+                    if (totalRevenueLabel != null) totalRevenueLabel.setText(String.format("%,.0f M", finalTotalRevenue));
+                    if (avgServiceCostLabel != null) avgServiceCostLabel.setText(String.format("%,.0f M", finalAvgCost));
+                    if (totalVehiclesServicedLabel != null) totalVehiclesServicedLabel.setText(String.valueOf(finalUniqueVehicles));
+
+                    if (servicesProgressBar != null) servicesProgressBar.setProgress(finalServiceProgress);
+                    if (revenueProgressBar != null) revenueProgressBar.setProgress(finalRevenueProgress);
+                    if (progressBar != null) progressBar.setProgress(finalServiceProgress);
+                    if (progressIndicator != null) progressIndicator.setProgress(finalServiceProgress);
+
+                    if (statusLabel != null) {
+                        statusLabel.setText(String.format("Services: %d | Revenue: %,.0f M | Target: %.0f%%",
+                                finalTotalServices, finalTotalRevenue, finalServiceProgress * 100));
+                    }
+                });
+            } catch (SQLException e) {
+                Platform.runLater(() -> {
+                    if (statusLabel != null) statusLabel.setText("Error loading statistics: " + e.getMessage());
+                });
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
+    // ==================== LOAD CHARTS ====================
+    private void loadCharts() {
+        loadServicesByTypeChart();
+        loadRevenueByServiceTypeChart();
+        loadMonthlyRevenueChart();
+    }
+
+    @FXML
+    private void refreshCharts() {
+        loadCharts();
+        updateStatistics();
+        if (statusLabel != null) statusLabel.setText("Charts and statistics refreshed!");
+    }
+
+    private void loadServicesByTypeChart() {
+        if (servicesByTypeChart == null) return;
+
+        servicesByTypeChart.getData().clear();
+        XYChart.Series<String, Number> series = new XYChart.Series<>();
+        series.setName("Number of Services");
+
+        String sql = "SELECT service_type, COUNT(*) as count FROM service_records " +
+                "GROUP BY service_type ORDER BY count DESC LIMIT 5";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            while (rs.next()) {
+                String type = rs.getString("service_type");
+                if (type != null && type.length() > 15) {
+                    type = type.substring(0, 12) + "...";
+                }
+                series.getData().add(new XYChart.Data<>(type != null ? type : "Other", rs.getInt("count")));
+            }
+
+            if (series.getData().isEmpty()) {
+                series.getData().add(new XYChart.Data<>("No Data", 0));
+            }
+        } catch (SQLException e) {
+            series.getData().add(new XYChart.Data<>("Error", 0));
+            e.printStackTrace();
+        }
+
+        servicesByTypeChart.getData().add(series);
+        servicesByTypeChart.setTitle("Services by Type");
+    }
+
+    private void loadRevenueByServiceTypeChart() {
+        if (revenueByServiceTypeChart == null) return;
+
+        revenueByServiceTypeChart.getData().clear();
+        ObservableList<PieChart.Data> pieChartData = FXCollections.observableArrayList();
+
+        String sql = "SELECT service_type, COALESCE(SUM(cost), 0) as total FROM service_records " +
+                "GROUP BY service_type ORDER BY total DESC LIMIT 5";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            while (rs.next()) {
+                String type = rs.getString("service_type");
+                if (type != null && type.length() > 15) {
+                    type = type.substring(0, 12) + "...";
+                }
+                pieChartData.add(new PieChart.Data((type != null ? type : "Other") + " (" + String.format("%,.0f", rs.getDouble("total")) + " M)", rs.getDouble("total")));
+            }
+
+            if (pieChartData.isEmpty()) {
+                pieChartData.add(new PieChart.Data("No Data", 1));
+            }
+        } catch (SQLException e) {
+            pieChartData.add(new PieChart.Data("Error", 1));
+            e.printStackTrace();
+        }
+
+        revenueByServiceTypeChart.setData(pieChartData);
+        revenueByServiceTypeChart.setTitle("Revenue by Service Type (Maloti)");
+    }
+
+    private void loadMonthlyRevenueChart() {
+        if (monthlyRevenueChart == null) return;
+
+        monthlyRevenueChart.getData().clear();
+        XYChart.Series<String, Number> series = new XYChart.Series<>();
+        series.setName("Revenue (M)");
+
+        String sql = "SELECT TO_CHAR(service_date, 'Mon YYYY') as month, COALESCE(SUM(cost), 0) as total " +
+                "FROM service_records WHERE service_date IS NOT NULL " +
+                "GROUP BY TO_CHAR(service_date, 'Mon YYYY') " +
+                "ORDER BY MIN(service_date) DESC LIMIT 6";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            while (rs.next()) {
+                series.getData().add(new XYChart.Data<>(rs.getString("month"), rs.getDouble("total")));
+            }
+
+            if (series.getData().isEmpty()) {
+                series.getData().add(new XYChart.Data<>("No Data", 0));
+            }
+        } catch (SQLException e) {
+            series.getData().add(new XYChart.Data<>("Error", 0));
+            e.printStackTrace();
+        }
+
+        monthlyRevenueChart.getData().add(series);
+        monthlyRevenueChart.setTitle("Monthly Revenue Trend (Maloti)");
+    }
+
+    @FXML
+    private void startProgress() {
+        if (progressBar == null || progressIndicator == null) return;
+
+        progressBar.setProgress(0.0);
+        progressIndicator.setProgress(0.0);
+
+        if (servicesProgressBar != null) servicesProgressBar.setProgress(0.0);
+        if (revenueProgressBar != null) revenueProgressBar.setProgress(0.0);
+
+        Thread thread = new Thread(() -> {
+            try {
+                int totalServices = 0;
+                double totalRevenue = 0;
+
+                String sql = "SELECT COUNT(*) as count, COALESCE(SUM(cost), 0) as total FROM service_records";
+                try (Connection conn = DatabaseConnection.getConnection();
+                     Statement stmt = conn.createStatement();
+                     ResultSet rs = stmt.executeQuery(sql)) {
+                    if (rs.next()) {
+                        totalServices = rs.getInt("count");
+                        totalRevenue = rs.getDouble("total");
+                    }
+                }
+
+                double targetServices = Math.min(totalServices / 100.0, 1.0);
+                double targetRevenue = Math.min(totalRevenue / 500000.0, 1.0);
+
+                double currentServices = 0;
+                double currentRevenue = 0;
+
+                while (currentServices < targetServices || currentRevenue < targetRevenue) {
+                    currentServices = Math.min(currentServices + 0.03, targetServices);
+                    currentRevenue = Math.min(currentRevenue + 0.03, targetRevenue);
+
+                    double s = currentServices;
+                    double r = currentRevenue;
+
+                    Platform.runLater(() -> {
+                        if (progressBar != null) progressBar.setProgress(s);
+                        if (progressIndicator != null) progressIndicator.setProgress(s);
+                        if (servicesProgressBar != null) servicesProgressBar.setProgress(s);
+                        if (revenueProgressBar != null) revenueProgressBar.setProgress(r);
+                        if (statusLabel != null) statusLabel.setText(String.format("Target: Services %.0f%% | Revenue %.0f%%", s * 100, r * 100));
+                    });
+
+                    try { Thread.sleep(80); } catch (InterruptedException e) { break; }
+                }
+
+                Platform.runLater(() -> {
+                    updateStatistics();
+                    loadCharts();
+                    if (statusLabel != null) statusLabel.setText("Statistics updated successfully!");
+                });
+
+            } catch (SQLException e) {
+                Platform.runLater(() -> {
+                    if (statusLabel != null) statusLabel.setText("Error: " + e.getMessage());
+                });
+            }
+        });
+        thread.start();
     }
 
     // ==================== DROP SHADOW EFFECT ON EXISTING BUTTONS ====================
     private void applyDropShadowToButtons() {
-        // DropShadow on Register Vehicle button
         if (registerVehicleBtn != null) {
             DropShadow shadow = new DropShadow();
             shadow.setRadius(10);
@@ -123,7 +380,6 @@ public class WorkshopController implements Initializable {
             registerVehicleBtn.setOnMouseExited(e -> registerVehicleBtn.setEffect(shadow));
         }
 
-        // DropShadow on Add Service button
         if (addServiceBtn != null) {
             DropShadow shadow = new DropShadow();
             shadow.setRadius(10);
@@ -143,7 +399,6 @@ public class WorkshopController implements Initializable {
             addServiceBtn.setOnMouseExited(e -> addServiceBtn.setEffect(shadow));
         }
 
-        // DropShadow on Search button
         if (searchBtn != null) {
             DropShadow shadow = new DropShadow();
             shadow.setRadius(10);
@@ -163,7 +418,6 @@ public class WorkshopController implements Initializable {
             searchBtn.setOnMouseExited(e -> searchBtn.setEffect(shadow));
         }
 
-        // DropShadow on Show All button
         if (showAllBtn != null) {
             DropShadow shadow = new DropShadow();
             shadow.setRadius(10);
@@ -183,7 +437,6 @@ public class WorkshopController implements Initializable {
             showAllBtn.setOnMouseExited(e -> showAllBtn.setEffect(shadow));
         }
 
-        // DropShadow on Send Response button
         if (sendResponseBtn != null) {
             DropShadow shadow = new DropShadow();
             shadow.setRadius(10);
@@ -203,7 +456,6 @@ public class WorkshopController implements Initializable {
             sendResponseBtn.setOnMouseExited(e -> sendResponseBtn.setEffect(shadow));
         }
 
-        // DropShadow on Refresh button
         if (refreshBtn != null) {
             DropShadow shadow = new DropShadow();
             shadow.setRadius(10);
@@ -226,7 +478,6 @@ public class WorkshopController implements Initializable {
 
     // ==================== FADE TRANSITION ON EXISTING BUTTONS ====================
     private void applyFadeTransitionToButtons() {
-        // FadeTransition on Start Progress button
         if (startProgressBtn != null) {
             FadeTransition ft = new FadeTransition(Duration.seconds(1.2), startProgressBtn);
             ft.setFromValue(1.0);
@@ -242,7 +493,6 @@ public class WorkshopController implements Initializable {
             startProgressBtn.setOnMouseExited(e -> ft.play());
         }
 
-        // FadeTransition on Refresh Queries button
         if (refreshQueriesBtn != null) {
             FadeTransition ft = new FadeTransition(Duration.seconds(1.2), refreshQueriesBtn);
             ft.setFromValue(1.0);
@@ -257,6 +507,21 @@ public class WorkshopController implements Initializable {
             });
             refreshQueriesBtn.setOnMouseExited(e -> ft.play());
         }
+
+        if (updateProgressBtn != null) {
+            FadeTransition ft = new FadeTransition(Duration.seconds(1.2), updateProgressBtn);
+            ft.setFromValue(1.0);
+            ft.setToValue(0.4);
+            ft.setCycleCount(FadeTransition.INDEFINITE);
+            ft.setAutoReverse(true);
+            ft.play();
+
+            updateProgressBtn.setOnMouseEntered(e -> {
+                ft.pause();
+                updateProgressBtn.setOpacity(1.0);
+            });
+            updateProgressBtn.setOnMouseExited(e -> ft.play());
+        }
     }
 
     private void refreshPagination() {
@@ -268,7 +533,7 @@ public class WorkshopController implements Initializable {
                 totalRecords = rs.getInt(1);
             }
         } catch (SQLException e) {
-            if (statusLabel != null) statusLabel.setText("❌ Error counting records: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("Error counting records: " + e.getMessage());
         }
 
         int pageCount = Math.max(5, (int) Math.ceil(totalRecords / 5.0));
@@ -277,7 +542,7 @@ public class WorkshopController implements Initializable {
             pagination.setMaxPageIndicatorCount(5);
             pagination.setPageFactory(this::createPaginationPage);
         }
-        if (statusLabel != null) statusLabel.setText("📊 Total service records: " + totalRecords + " (" + pageCount + " pages)");
+        if (statusLabel != null) statusLabel.setText("Total service records: " + totalRecords + " (" + pageCount + " pages)");
     }
 
     private VBox createPaginationPage(int pageIndex) {
@@ -293,7 +558,6 @@ public class WorkshopController implements Initializable {
 
         TableColumn<ServiceItem, Integer> idCol = new TableColumn<>("Service ID");
         idCol.setPrefWidth(80);
-        idCol.setStyle("-fx-text-fill: white;");
         idCol.setCellValueFactory(cellData ->
                 new javafx.beans.property.SimpleIntegerProperty(cellData.getValue().getServiceId()).asObject());
 
@@ -307,7 +571,7 @@ public class WorkshopController implements Initializable {
         typeCol.setCellValueFactory(cellData ->
                 new javafx.beans.property.SimpleStringProperty(cellData.getValue().getServiceType()));
 
-        TableColumn<ServiceItem, Double> costCol = new TableColumn<>("Cost (KES)");
+        TableColumn<ServiceItem, Double> costCol = new TableColumn<>("Cost (M)");
         costCol.setPrefWidth(120);
         costCol.setCellValueFactory(cellData ->
                 new javafx.beans.property.SimpleDoubleProperty(cellData.getValue().getCost()).asObject());
@@ -335,54 +599,19 @@ public class WorkshopController implements Initializable {
                 );
                 table.getItems().add(item);
             }
-            if (statusLabel != null) statusLabel.setText("📄 Page " + (pageIndex + 1) + ": " + table.getItems().size() + " service records");
+            int pageNum = pageIndex + 1;
+            int itemCount = table.getItems().size();
+            Platform.runLater(() -> {
+                if (statusLabel != null) statusLabel.setText("Page " + pageNum + ": " + itemCount + " service records");
+            });
         } catch (SQLException e) {
-            if (statusLabel != null) statusLabel.setText("❌ Error loading page: " + e.getMessage());
+            Platform.runLater(() -> {
+                if (statusLabel != null) statusLabel.setText("Error loading page: " + e.getMessage());
+            });
         }
 
         vbox.getChildren().add(table);
         return vbox;
-    }
-
-    @FXML
-    private void startProgress() {
-        if (progressBar == null || progressIndicator == null) return;
-
-        progressBar.setProgress(0.0);
-        progressIndicator.setProgress(0.0);
-
-        int serviceCount = 0;
-        try (Connection conn = DatabaseConnection.getConnection();
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM service_records")) {
-            if (rs.next()) serviceCount = rs.getInt(1);
-        } catch (SQLException e) {
-            if (statusLabel != null) statusLabel.setText("❌ Error: " + e.getMessage());
-        }
-
-        double targetProgress = Math.min(serviceCount / 10.0, 1.0);
-        double finalTarget = targetProgress;
-
-        Thread thread = new Thread(() -> {
-            double progress = 0.0;
-            while (progress < finalTarget) {
-                progress += 0.01;
-                double p = progress;
-                javafx.application.Platform.runLater(() -> {
-                    if (progressBar != null) progressBar.setProgress(p);
-                    if (progressIndicator != null) progressIndicator.setProgress(p);
-                    if (statusLabel != null) statusLabel.setText("📊 Monthly target: " + String.format("%.0f", p * 100) + "%");
-                });
-                try { Thread.sleep(30); } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    break;
-                }
-            }
-            javafx.application.Platform.runLater(() -> {
-                if (statusLabel != null) statusLabel.setText("✅ Monthly target achieved!");
-            });
-        });
-        thread.start();
     }
 
     public void setCurrentUserId(int userId) {
@@ -405,7 +634,7 @@ public class WorkshopController implements Initializable {
                 searchVehicleCombo.getItems().add(item);
             }
         } catch (SQLException e) {
-            if (statusLabel != null) statusLabel.setText("❌ Error loading vehicles: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("Error loading vehicles: " + e.getMessage());
         }
     }
 
@@ -427,9 +656,9 @@ public class WorkshopController implements Initializable {
                 );
                 serviceHistoryTable.getItems().add(item);
             }
-            if (statusLabel != null) statusLabel.setText("✅ Loaded " + serviceHistoryTable.getItems().size() + " service records");
+            if (statusLabel != null) statusLabel.setText("Loaded " + serviceHistoryTable.getItems().size() + " service records");
         } catch (SQLException e) {
-            if (statusLabel != null) statusLabel.setText("❌ Error: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("Error: " + e.getMessage());
         }
     }
 
@@ -441,7 +670,7 @@ public class WorkshopController implements Initializable {
         String yearText = yearField.getText();
 
         if (reg.isEmpty() || make.isEmpty() || model.isEmpty() || yearText.isEmpty()) {
-            if (statusLabel != null) statusLabel.setText("⚠️ Fill all required fields.");
+            if (statusLabel != null) statusLabel.setText("Fill all required fields.");
             return;
         }
 
@@ -449,7 +678,7 @@ public class WorkshopController implements Initializable {
         try {
             year = Integer.parseInt(yearText);
         } catch (NumberFormatException e) {
-            if (statusLabel != null) statusLabel.setText("❌ Invalid year");
+            if (statusLabel != null) statusLabel.setText("Invalid year");
             return;
         }
 
@@ -465,11 +694,11 @@ public class WorkshopController implements Initializable {
             if (ownerId != null) pstmt.setInt(5, ownerId);
             else pstmt.setNull(5, Types.INTEGER);
             pstmt.executeUpdate();
-            if (statusLabel != null) statusLabel.setText("✅ Vehicle registered successfully!");
+            if (statusLabel != null) statusLabel.setText("Vehicle registered successfully!");
             clearVehicleForm();
             loadVehicleDropdowns();
         } catch (SQLException e) {
-            if (statusLabel != null) statusLabel.setText("❌ Error: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("Error: " + e.getMessage());
         }
     }
 
@@ -482,19 +711,19 @@ public class WorkshopController implements Initializable {
         String description = descriptionArea.getText();
 
         if (selected == null) {
-            if (statusLabel != null) statusLabel.setText("⚠️ Select a vehicle.");
+            if (statusLabel != null) statusLabel.setText("Select a vehicle.");
             return;
         }
         if (serviceDate == null) {
-            if (statusLabel != null) statusLabel.setText("⚠️ Select a date.");
+            if (statusLabel != null) statusLabel.setText("Select a date.");
             return;
         }
         if (serviceType == null) {
-            if (statusLabel != null) statusLabel.setText("⚠️ Select service type.");
+            if (statusLabel != null) statusLabel.setText("Select service type.");
             return;
         }
         if (costText.isEmpty()) {
-            if (statusLabel != null) statusLabel.setText("⚠️ Enter cost.");
+            if (statusLabel != null) statusLabel.setText("Enter cost.");
             return;
         }
 
@@ -502,7 +731,7 @@ public class WorkshopController implements Initializable {
         try {
             cost = Double.parseDouble(costText);
         } catch (NumberFormatException e) {
-            if (statusLabel != null) statusLabel.setText("❌ Invalid cost");
+            if (statusLabel != null) statusLabel.setText("Invalid cost");
             return;
         }
 
@@ -517,12 +746,14 @@ public class WorkshopController implements Initializable {
             pstmt.setString(4, description != null ? description : "");
             pstmt.setDouble(5, cost);
             pstmt.executeUpdate();
-            if (statusLabel != null) statusLabel.setText("✅ Service record added!");
+            if (statusLabel != null) statusLabel.setText("Service record added!");
             clearServiceForm();
             loadAllServiceRecords();
             refreshPagination();
+            updateStatistics();
+            loadCharts();
         } catch (SQLException e) {
-            if (statusLabel != null) statusLabel.setText("❌ Error: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("Error: " + e.getMessage());
         }
     }
 
@@ -552,9 +783,9 @@ public class WorkshopController implements Initializable {
                 );
                 serviceHistoryTable.getItems().add(item);
             }
-            if (statusLabel != null) statusLabel.setText("✅ Found " + serviceHistoryTable.getItems().size() + " records for this vehicle");
+            if (statusLabel != null) statusLabel.setText("Found " + serviceHistoryTable.getItems().size() + " records for this vehicle");
         } catch (SQLException e) {
-            if (statusLabel != null) statusLabel.setText("❌ Error: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("Error: " + e.getMessage());
         }
     }
 
@@ -578,13 +809,13 @@ public class WorkshopController implements Initializable {
                         rs.getString("vehicle_reg"),
                         rs.getDate("query_date").toString(),
                         rs.getString("query_text"),
-                        rs.getString("response_text") != null ? rs.getString("response_text") : "⏳ No response yet"
+                        rs.getString("response_text") != null ? rs.getString("response_text") : "No response yet"
                 );
                 queriesTable.getItems().add(item);
             }
-            if (statusLabel != null) statusLabel.setText("✅ Loaded " + queriesTable.getItems().size() + " customer queries");
+            if (statusLabel != null) statusLabel.setText("Loaded " + queriesTable.getItems().size() + " customer queries");
         } catch (SQLException e) {
-            if (statusLabel != null) statusLabel.setText("❌ Error: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("Error loading queries: " + e.getMessage());
         }
     }
 
@@ -593,7 +824,7 @@ public class WorkshopController implements Initializable {
         QueryItem selected = queriesTable.getSelectionModel().getSelectedItem();
         String response = responseArea.getText();
         if (selected == null || response.isEmpty()) {
-            if (statusLabel != null) statusLabel.setText("⚠️ Select a query and enter response");
+            if (statusLabel != null) statusLabel.setText("Select a query and enter response");
             return;
         }
         String sql = "UPDATE customer_queries SET response_text = ? WHERE query_id = ?";
@@ -602,11 +833,11 @@ public class WorkshopController implements Initializable {
             pstmt.setString(1, response);
             pstmt.setInt(2, selected.getQueryId());
             pstmt.executeUpdate();
-            if (statusLabel != null) statusLabel.setText("✅ Response sent to customer!");
+            if (statusLabel != null) statusLabel.setText("Response sent to customer!");
             responseArea.clear();
             loadQueries();
         } catch (SQLException e) {
-            if (statusLabel != null) statusLabel.setText("❌ Error: " + e.getMessage());
+            if (statusLabel != null) statusLabel.setText("Error: " + e.getMessage());
         }
     }
 
@@ -617,7 +848,7 @@ public class WorkshopController implements Initializable {
         if (modelField != null) modelField.clear();
         if (yearField != null) yearField.clear();
         if (ownerIdField != null) ownerIdField.clear();
-        if (statusLabel != null) statusLabel.setText("📝 Vehicle form cleared");
+        if (statusLabel != null) statusLabel.setText("Vehicle form cleared");
     }
 
     @FXML
@@ -627,7 +858,7 @@ public class WorkshopController implements Initializable {
         if (serviceTypeCombo != null) serviceTypeCombo.setValue(null);
         if (costField != null) costField.clear();
         if (descriptionArea != null) descriptionArea.clear();
-        if (statusLabel != null) statusLabel.setText("📝 Service form cleared");
+        if (statusLabel != null) statusLabel.setText("Service form cleared");
     }
 
     @FXML
@@ -635,7 +866,9 @@ public class WorkshopController implements Initializable {
         loadAllServiceRecords();
         loadQueries();
         refreshPagination();
-        if (statusLabel != null) statusLabel.setText("🔄 All data refreshed!");
+        updateStatistics();
+        loadCharts();
+        if (statusLabel != null) statusLabel.setText("All data refreshed!");
     }
 
     @FXML
@@ -655,7 +888,18 @@ public class WorkshopController implements Initializable {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("About");
         alert.setHeaderText("Vehicle Identification System");
-        alert.setContentText("Workshop Dashboard v2.0\n\nFeatures:\n✓ Vehicle registration\n✓ Add service records\n✓ TableView for service history\n✓ ScrollPane with log entries\n✓ Pagination for service records (5 per page)\n✓ Progress Bar & Indicator\n✓ DropShadow Effect on: Register Vehicle, Add Service, Search, Show All, Send Response\n✓ FadeTransition Effect on: Start Progress, Refresh Queries");
+        alert.setContentText("Workshop Dashboard v2.0\n\nFeatures:\n" +
+                "✓ Vehicle registration\n" +
+                "✓ Add service records\n" +
+                "✓ TableView for service history\n" +
+                "✓ ScrollPane with log entries\n" +
+                "✓ Pagination for service records (5 per page)\n" +
+                "✓ Statistics Cards with Progress Bars\n" +
+                "✓ Bar Chart: Services by Type\n" +
+                "✓ Pie Chart: Revenue by Service Type (Maloti)\n" +
+                "✓ Bar Chart: Monthly Revenue Trend (Maloti)\n" +
+                "✓ DropShadow Effect on buttons\n" +
+                "✓ FadeTransition Effect on refresh buttons");
         alert.showAndWait();
     }
 

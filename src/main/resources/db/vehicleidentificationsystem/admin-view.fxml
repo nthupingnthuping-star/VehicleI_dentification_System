@@ -3,6 +3,10 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.PieChart?>
 
 <BorderPane xmlns="http://javafx.com/javafx/17"
             xmlns:fx="http://javafx.com/fxml/1"
@@ -49,7 +53,7 @@
                 }
             </style>
 
-            <!-- ========== VEHICLES TAB ========== -->
+            <!-- VEHICLES TAB -->
             <Tab text="Vehicles" closable="false">
                 <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #2c3e50;">
                     <HBox spacing="10">
@@ -61,7 +65,7 @@
                                 style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
                         <Region HBox.hgrow="ALWAYS"/>
                         <TextField fx:id="searchField" promptText="Search vehicle..." prefWidth="180"
-                                   style="-fx-background-radius: 5; -fx-padding: 8; -fx-border-color: #bdc3c7; -fx-background-color: #ecf0f1;"/>
+                                   style="-fx-background-radius: 5; -fx-padding: 8; -fx-border-color: #bdc3c7; -fx-background-color: #ecf0f1; -fx-text-fill: #2c3e50;"/>
                         <Button text="Search" onAction="#handleSearchVehicles"
                                 style="-fx-background-color: #2980b9; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
                     </HBox>
@@ -85,7 +89,7 @@
                 </VBox>
             </Tab>
 
-            <!-- ========== USERS TAB ========== -->
+            <!-- USERS TAB -->
             <Tab text="Users" closable="false">
                 <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #2c3e50;">
                     <HBox spacing="10">
@@ -116,7 +120,7 @@
                 </VBox>
             </Tab>
 
-            <!-- ========== WORKSHOP TAB ========== -->
+            <!-- WORKSHOP TAB -->
             <Tab text="Workshop" closable="false">
                 <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #2c3e50;">
                     <Button text="Refresh" onAction="#handleRefreshWorkshop"
@@ -141,7 +145,7 @@
                 </VBox>
             </Tab>
 
-            <!-- ========== CUSTOMER TAB ========== -->
+            <!-- CUSTOMER TAB -->
             <Tab text="Customer" closable="false">
                 <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #2c3e50;">
                     <Button text="Refresh" onAction="#handleRefreshCustomer"
@@ -166,7 +170,7 @@
                 </VBox>
             </Tab>
 
-            <!-- ========== INSURANCE TAB ========== -->
+            <!-- INSURANCE TAB -->
             <Tab text="Insurance" closable="false">
                 <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #2c3e50;">
                     <Button text="Refresh" onAction="#handleRefreshInsurance"
@@ -191,7 +195,7 @@
                 </VBox>
             </Tab>
 
-            <!-- ========== POLICE TAB ========== -->
+            <!-- POLICE TAB -->
             <Tab text="Police" closable="false">
                 <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #2c3e50;">
                     <Button text="Refresh" onAction="#handleRefreshPolice"
@@ -216,44 +220,73 @@
                 </VBox>
             </Tab>
 
-            <!-- ========== RECORDS TAB ========== -->
+            <!-- RECORDS TAB WITH CHARTS -->
             <Tab text="Records" closable="false">
-                <SplitPane dividerPositions="0.35" style="-fx-background-color: #2c3e50;">
+                <SplitPane dividerPositions="0.5" orientation="HORIZONTAL" style="-fx-background-color: #2c3e50;">
 
-                    <!-- Left Panel: Progress Indicators and Visual Effects -->
-                    <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #34495e; -fx-border-radius: 10; -fx-background-radius: 10;">
+                    <!-- LEFT PANEL - Bar Charts -->
+                    <AnchorPane style="-fx-background-color: #34495e;">
+                        <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #34495e; -fx-border-radius: 10; -fx-background-radius: 10;">
 
-                        <Label text="📊 System Loading Progress" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #3498db;"/>
+                            <Label text="Monthly Vehicle Registrations" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #3498db;"/>
+                            <BarChart fx:id="vehicleBarChart" prefHeight="280" prefWidth="500">
+                                <xAxis>
+                                    <CategoryAxis label="Month" />
+                                </xAxis>
+                                <yAxis>
+                                    <NumberAxis label="Number of Vehicles" />
+                                </yAxis>
+                            </BarChart>
 
-                        <Label text="Data Loading Status" style="-fx-text-fill: #ecf0f1; -fx-font-size: 12px;"/>
-                        <ProgressBar fx:id="progressBar" prefWidth="250" progress="0.0"
-                                     style="-fx-accent: #27ae60; -fx-background-radius: 5;"/>
-                        <ProgressIndicator fx:id="progressIndicator" progress="0.0"
-                                           style="-fx-progress-color: #27ae60;"/>
-                        <Label fx:id="progressLabel" text="Waiting to start..." style="-fx-text-fill: #bdc3c7; -fx-font-size: 12px;"/>
+                            <Label text="Top Service Records" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #e67e22;"/>
+                            <BarChart fx:id="serviceBarChart" prefHeight="280" prefWidth="500">
+                                <xAxis>
+                                    <CategoryAxis label="Service Type" />
+                                </xAxis>
+                                <yAxis>
+                                    <NumberAxis label="Number of Services" />
+                                </yAxis>
+                            </BarChart>
 
-                        <Separator style="-fx-background-color: #1a252f;"/>
+                            <Button fx:id="refreshChartBtn" text="Refresh Charts" onAction="#refreshCharts"
+                                    style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
 
-                        <Label text="🔄 Manual Progress Update" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #e67e22;"/>
-                        <Button fx:id="updateProgressBtn" text="Update Progress" onAction="#startProgress"
-                                style="-fx-background-color: #e67e22; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                        </VBox>
+                    </AnchorPane>
 
-                        <Separator style="-fx-background-color: #1a252f;"/>
+                    <!-- RIGHT PANEL - Pie Charts and Progress -->
+                    <AnchorPane style="-fx-background-color: #2c3e50;">
+                        <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #2c3e50; -fx-border-radius: 8;">
 
-                        <Label text="📈 System Statistics" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #2ecc71;"/>
-                        <Label fx:id="statusLabel" text="Ready" style="-fx-text-fill: #bdc3c7; -fx-font-size: 12px; -fx-wrap-text: true;"/>
+                            <Label text="System Statistics" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2ecc71;"/>
 
-                    </VBox>
+                            <HBox spacing="20">
+                                <VBox spacing="10" HBox.hgrow="ALWAYS">
+                                    <Label text="Police Reports by Type" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
+                                    <PieChart fx:id="policePieChart" prefHeight="200" prefWidth="200" />
+                                </VBox>
+                                <VBox spacing="10" HBox.hgrow="ALWAYS">
+                                    <Label text="Insurance Policy Status" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
+                                    <PieChart fx:id="insurancePieChart" prefHeight="200" prefWidth="200" />
+                                </VBox>
+                            </HBox>
 
-                    <!-- Right Panel: ScrollPane with 25+ Records -->
-                    <VBox spacing="10" style="-fx-padding: 20; -fx-background-color: #2c3e50; -fx-border-radius: 8;">
-                        <Label text="📜 System Records (25+ items)" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2ecc71;"/>
-                        <Label text="Scroll to view all records" style="-fx-text-fill: #7f8c8d; -fx-font-size: 11px;"/>
-                        <ScrollPane fx:id="scrollPane" fitToWidth="true" prefHeight="450"
-                                    style="-fx-background-color: #34495e; -fx-border-color: #1a252f; -fx-border-radius: 5;">
-                            <VBox fx:id="dummyBox" spacing="8" style="-fx-padding: 15;"/>
-                        </ScrollPane>
-                    </VBox>
+                            <Separator style="-fx-background-color: #1a252f;"/>
+
+                            <Label text="System Loading Progress" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #3498db;"/>
+                            <ProgressBar fx:id="progressBar" prefWidth="250" progress="0.0"
+                                         style="-fx-accent: #27ae60; -fx-background-radius: 5;"/>
+                            <ProgressIndicator fx:id="progressIndicator" progress="0.0"
+                                               style="-fx-progress-color: #27ae60;"/>
+                            <Label fx:id="progressLabel" text="Waiting to start..." style="-fx-text-fill: #bdc3c7; -fx-font-size: 12px;"/>
+
+                            <Button fx:id="updateProgressBtn" text="Update Progress" onAction="#startProgress"
+                                    style="-fx-background-color: #e67e22; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+
+                            <Label fx:id="statusLabel" text="Ready" style="-fx-text-fill: #2ecc71; -fx-font-size: 12px; -fx-padding: 5 0 0 0;"/>
+
+                        </VBox>
+                    </AnchorPane>
 
                 </SplitPane>
             </Tab>

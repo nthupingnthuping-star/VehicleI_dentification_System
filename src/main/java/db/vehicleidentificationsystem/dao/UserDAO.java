@@ -9,23 +9,19 @@ import java.util.List;
 
 public class UserDAO {
 
-    // ========== AUTHENTICATION ==========
-
     public User authenticate(String username, String password) {
-        String sql = "SELECT * FROM users WHERE username = ? AND is_active = true";
+        String sql = "SELECT * FROM users WHERE username = ? AND password = ? AND is_active = true";
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, username);
+            pstmt.setString(2, password);
             ResultSet rs = pstmt.executeQuery();
 
             if (rs.next()) {
-                String storedPassword = rs.getString("password");
-                if (storedPassword.equals(password)) {
-                    System.out.println("✅ User authenticated: " + username);
-                    return extractUser(rs);
-                }
+                System.out.println("✅ User authenticated: " + username);
+                return extractUser(rs);
             }
         } catch (SQLException e) {
             System.err.println("Authentication error: " + e.getMessage());
@@ -33,8 +29,6 @@ public class UserDAO {
         }
         return null;
     }
-
-    // ========== GET ALL USERS ==========
 
     public List<User> getAllUsers() {
         List<User> users = new ArrayList<>();
@@ -55,8 +49,6 @@ public class UserDAO {
         return users;
     }
 
-    // ========== GET USER BY ID ==========
-
     public User getUserById(int id) {
         String sql = "SELECT * FROM users WHERE id = ?";
 
@@ -75,35 +67,25 @@ public class UserDAO {
         return null;
     }
 
-    // ========== GET USERS BY ROLE ==========
+    // FIXED: Returns int (user ID) instead of boolean
+    public int createUser(String username, String password, String fullName,
+                          String email, String phone, String address,
+                          String driverLicense, String role, int createdBy) {
 
-    public List<User> getUsersByRole(String role) {
-        List<User> users = new ArrayList<>();
-        String sql = "SELECT * FROM users WHERE role = ? ORDER BY full_name";
-
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-            pstmt.setString(1, role);
-            ResultSet rs = pstmt.executeQuery();
-
-            while (rs.next()) {
-                users.add(extractUser(rs));
-            }
-            System.out.println("✅ Loaded " + users.size() + " users with role: " + role);
-        } catch (SQLException e) {
-            System.err.println("Error loading users by role: " + e.getMessage());
-            e.printStackTrace();
+        // Check if username already exists
+        if (usernameExists(username)) {
+            System.err.println("❌ Username already exists: " + username);
+            return -1;
         }
-        return users;
-    }
 
-    // ========== REGISTER CUSTOMER (Self registration) ==========
+        // Check if email already exists
+        if (emailExists(email)) {
+            System.err.println("❌ Email already exists: " + email);
+            return -2;
+        }
 
-    public boolean registerCustomer(String username, String password, String fullName,
-                                    String email, String phone, String address, String driverLicense) {
-        String sql = "INSERT INTO users (username, password, full_name, email, phone, address, driver_license, role) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, 'CUSTOMER')";
+        String sql = "INSERT INTO users (username, password, full_name, email, phone, address, driver_license, role, created_by, created_at) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP) RETURNING id";
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -112,52 +94,24 @@ public class UserDAO {
             pstmt.setString(2, password);
             pstmt.setString(3, fullName);
             pstmt.setString(4, email);
-            pstmt.setString(5, phone);
-            pstmt.setString(6, address);
-            pstmt.setString(7, driverLicense);
-
-            int result = pstmt.executeUpdate();
-            System.out.println("✅ Customer registered: " + username);
-            return result > 0;
-        } catch (SQLException e) {
-            System.err.println("Error registering customer: " + e.getMessage());
-            e.printStackTrace();
-            return false;
-        }
-    }
-
-    // ========== CREATE USER (Admin creates any user) ==========
-
-    public boolean createUser(String username, String password, String fullName,
-                              String email, String phone, String address,
-                              String driverLicense, String role, int createdBy) {
-        String sql = "INSERT INTO users (username, password, full_name, email, phone, address, driver_license, role, created_by) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-            pstmt.setString(1, username);
-            pstmt.setString(2, password);
-            pstmt.setString(3, fullName);
-            pstmt.setString(4, email);
-            pstmt.setString(5, phone);
-            pstmt.setString(6, address);
-            pstmt.setString(7, driverLicense);
+            pstmt.setString(5, phone != null ? phone : "");
+            pstmt.setString(6, address != null ? address : "");
+            pstmt.setString(7, driverLicense != null ? driverLicense : "");
             pstmt.setString(8, role);
             pstmt.setInt(9, createdBy);
 
-            int result = pstmt.executeUpdate();
-            System.out.println("✅ User created: " + username);
-            return result > 0;
+            ResultSet rs = pstmt.executeQuery();
+            if (rs.next()) {
+                int userId = rs.getInt(1);
+                System.out.println("✅ User created: " + username + " with ID: " + userId + " Role: " + role);
+                return userId;
+            }
         } catch (SQLException e) {
             System.err.println("Error creating user: " + e.getMessage());
             e.printStackTrace();
-            return false;
         }
+        return -3;
     }
-
-    // ========== UPDATE USER ==========
 
     public boolean updateUser(User user) {
         String sql = "UPDATE users SET full_name = ?, email = ?, phone = ?, address = ?, driver_license = ? WHERE id = ?";
@@ -182,29 +136,6 @@ public class UserDAO {
         }
     }
 
-    // ========== UPDATE USER ROLE ==========
-
-    public boolean updateUserRole(int userId, String role) {
-        String sql = "UPDATE users SET role = ? WHERE id = ?";
-
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-            pstmt.setString(1, role);
-            pstmt.setInt(2, userId);
-
-            int result = pstmt.executeUpdate();
-            System.out.println("✅ User role updated: ID " + userId + " to " + role);
-            return result > 0;
-        } catch (SQLException e) {
-            System.err.println("Error updating user role: " + e.getMessage());
-            e.printStackTrace();
-            return false;
-        }
-    }
-
-    // ========== DELETE USER ==========
-
     public boolean deleteUser(int userId) {
         String sql = "DELETE FROM users WHERE id = ?";
 
@@ -222,8 +153,6 @@ public class UserDAO {
         }
     }
 
-    // ========== CHECK EXISTING USERNAME ==========
-
     public boolean usernameExists(String username) {
         String sql = "SELECT 1 FROM users WHERE username = ?";
 
@@ -238,8 +167,6 @@ public class UserDAO {
             return false;
         }
     }
-
-    // ========== CHECK EXISTING EMAIL ==========
 
     public boolean emailExists(String email) {
         String sql = "SELECT 1 FROM users WHERE email = ?";
@@ -256,8 +183,6 @@ public class UserDAO {
         }
     }
 
-    // ========== GET USER COUNT ==========
-
     public int getUserCount() {
         String sql = "SELECT COUNT(*) FROM users";
 
@@ -273,8 +198,6 @@ public class UserDAO {
         }
         return 0;
     }
-
-    // ========== HELPER METHOD ==========
 
     private User extractUser(ResultSet rs) throws SQLException {
         User user = new User();

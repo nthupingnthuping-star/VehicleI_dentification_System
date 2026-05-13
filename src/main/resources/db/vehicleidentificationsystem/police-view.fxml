@@ -3,8 +3,12 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.PieChart?>
 
-<VBox spacing="10" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="db.vehicleidentificationsystem.controllers.PoliceController" style="-fx-background-color: #2c3e50;">
+<VBox spacing="10" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="db.vehicleidentificationsystem.controllers.PoliceController" style="-fx-background-color: #2c3e50;" VBox.vgrow="ALWAYS">
 
     <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
 
@@ -43,18 +47,44 @@
             -fx-text-fill: white;
             -fx-font-weight: bold;
             }
+            .table-view {
+            -fx-background-color: #34495e;
+            -fx-border-color: #1a252f;
+            }
+            .table-view .column-header-background {
+            -fx-background-color: #1a252f;
+            }
+            .table-view .column-header, .table-view .filler {
+            -fx-background-color: #1a252f;
+            }
+            .table-view .column-header .label {
+            -fx-text-fill: white;
+            -fx-font-weight: bold;
+            }
+            .table-view .table-cell {
+            -fx-text-fill: #ecf0f1;
+            -fx-padding: 8 5;
+            }
+            .table-row-cell {
+            -fx-background-color: #34495e;
+            }
+            .table-row-cell:odd {
+            -fx-background-color: #2c3e50;
+            }
         </style>
 
         <!-- TAB 1: Search Vehicle -->
         <Tab text="Search Vehicle" closable="false">
-            <VBox spacing="10" style="-fx-padding: 20; -fx-background-color: #2c3e50;">
+            <VBox spacing="10" style="-fx-padding: 20; -fx-background-color: #2c3e50;" VBox.vgrow="ALWAYS">
                 <HBox spacing="10">
                     <Label text="Registration Number:" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
-                    <TextField fx:id="searchRegField" promptText="Enter registration" style="-fx-background-color: #ecf0f1; -fx-text-fill: #2c3e50; -fx-padding: 8; -fx-background-radius: 5;"/>
+                    <TextField fx:id="searchRegField" promptText="Enter registration"
+                               style="-fx-background-color: #ecf0f1; -fx-text-fill: #2c3e50; -fx-padding: 8; -fx-background-radius: 5;"/>
                     <Button fx:id="searchBtn" text="Search" onAction="#searchVehicle"
                             style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 20; -fx-background-radius: 5; -fx-cursor: hand;"/>
                 </HBox>
-                <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS" style="-fx-background-color: #2c3e50; -fx-border-color: transparent;">
+                <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS"
+                            style="-fx-background-color: #2c3e50; -fx-border-color: transparent;">
                     <TableView fx:id="vehicleSearchTable" style="-fx-background-color: #34495e;">
                         <columns>
                             <TableColumn fx:id="colSearchVehicleId" text="Vehicle ID" prefWidth="80"/>
@@ -122,7 +152,8 @@
         <!-- TAB 4: Outstanding Violations -->
         <Tab text="Outstanding Violations" closable="false">
             <VBox spacing="10" style="-fx-padding: 20; -fx-background-color: #2c3e50;" VBox.vgrow="ALWAYS">
-                <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS" style="-fx-background-color: #2c3e50; -fx-border-color: transparent;">
+                <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS"
+                            style="-fx-background-color: #2c3e50; -fx-border-color: transparent;">
                     <TableView fx:id="violationsTable" style="-fx-background-color: #34495e;">
                         <columns>
                             <TableColumn fx:id="colViolationId" text="Violation ID" prefWidth="80"/>
@@ -142,7 +173,8 @@
         <!-- TAB 5: Customer Queries -->
         <Tab text="Customer Queries" closable="false">
             <VBox spacing="10" style="-fx-padding: 20; -fx-background-color: #2c3e50;" VBox.vgrow="ALWAYS">
-                <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS" style="-fx-background-color: #2c3e50; -fx-border-color: transparent;">
+                <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS"
+                            style="-fx-background-color: #2c3e50; -fx-border-color: transparent;">
                     <TableView fx:id="queriesTable" style="-fx-background-color: #34495e;">
                         <columns>
                             <TableColumn fx:id="colQueryId" text="Query ID" prefWidth="60"/>
@@ -165,33 +197,92 @@
             </VBox>
         </Tab>
 
-        <!-- TAB 6: System Info -->
-        <Tab text="System Info" closable="false">
-            <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #2c3e50;" VBox.vgrow="ALWAYS">
+        <!-- TAB 6: Statistics & Analytics -->
+        <Tab text="Statistics" closable="false">
+            <SplitPane dividerPositions="0.4" orientation="HORIZONTAL" style="-fx-background-color: #2c3e50;">
 
-                <Label text="📊 Monthly Statistics" style="-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;"/>
-                <ProgressBar fx:id="progressBar" prefWidth="400" progress="0.0" style="-fx-accent: #2ecc71;"/>
-                <ProgressIndicator fx:id="progressIndicator" progress="0.0" style="-fx-progress-color: #2ecc71;"/>
-                <Button fx:id="updateProgressBtn" text="Update Statistics" onAction="#startProgress"
-                        style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 20; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                <!-- LEFT PANEL - Statistics Cards -->
+                <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #34495e; -fx-border-radius: 10; -fx-background-radius: 10;">
 
-                <Separator style="-fx-background-color: #1a252f;"/>
+                    <Label text="Police Statistics" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #3498db;"/>
 
-                <Label text="📜 Police Reports (ScrollPane - Real Data)" style="-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;"/>
-                <ScrollPane fitToWidth="true" prefHeight="200" style="-fx-background-color: #34495e; -fx-border-color: #1a252f;">
-                    <VBox fx:id="reportsContainer" spacing="5" style="-fx-padding: 10; -fx-background-color: #34495e;"/>
-                </ScrollPane>
+                    <!-- Total Reports Card -->
+                    <VBox spacing="5" style="-fx-background-color: #2c3e50; -fx-padding: 15; -fx-border-radius: 8; -fx-background-radius: 8;">
+                        <Label text="Total Police Reports" style="-fx-text-fill: #bdc3c7; -fx-font-size: 12px;"/>
+                        <Label fx:id="totalReportsLabel" text="0" style="-fx-text-fill: #3498db; -fx-font-size: 28px; -fx-font-weight: bold;"/>
+                    </VBox>
 
-                <Separator style="-fx-background-color: #1a252f;"/>
+                    <!-- Total Violations Card -->
+                    <VBox spacing="5" style="-fx-background-color: #2c3e50; -fx-padding: 15; -fx-border-radius: 8; -fx-background-radius: 8;">
+                        <Label text="Total Violations" style="-fx-text-fill: #bdc3c7; -fx-font-size: 12px;"/>
+                        <Label fx:id="totalViolationsLabel" text="0" style="-fx-text-fill: #e67e22; -fx-font-size: 28px; -fx-font-weight: bold;"/>
+                    </VBox>
 
-                <Label text="📄 Violations (Pagination - 5 per page)" style="-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;"/>
-                <ScrollPane fitToWidth="true" prefHeight="320" style="-fx-background-color: #2c3e50; -fx-border-color: transparent;">
-                    <Pagination fx:id="pagination" pageCount="5" maxPageIndicatorCount="5" prefHeight="300"/>
-                </ScrollPane>
+                    <!-- Total Fine Amount Card -->
+                    <VBox spacing="5" style="-fx-background-color: #2c3e50; -fx-padding: 15; -fx-border-radius: 8; -fx-background-radius: 8;">
+                        <Label text="Total Fine Amount" style="-fx-text-fill: #bdc3c7; -fx-font-size: 12px;"/>
+                        <Label fx:id="totalFineAmountLabel" text="0 KES" style="-fx-text-fill: #f39c12; -fx-font-size: 28px; -fx-font-weight: bold;"/>
+                    </VBox>
 
-                <Label fx:id="statusLabel" text="✅ Ready" style="-fx-text-fill: #2ecc71; -fx-font-size: 12px; -fx-padding: 5 0 0 0;"/>
+                    <!-- Violations Summary Card -->
+                    <VBox spacing="5" style="-fx-background-color: #2c3e50; -fx-padding: 15; -fx-border-radius: 8; -fx-background-radius: 8;">
+                        <Label text="Violations Summary" style="-fx-text-fill: #bdc3c7; -fx-font-size: 12px;"/>
+                        <HBox spacing="20">
+                            <VBox>
+                                <Label text="Unpaid" style="-fx-text-fill: #e74c3c; -fx-font-size: 11px;"/>
+                                <Label fx:id="unpaidViolationsLabel" text="0" style="-fx-text-fill: #e74c3c; -fx-font-size: 20px; -fx-font-weight: bold;"/>
+                            </VBox>
+                            <VBox>
+                                <Label text="Paid" style="-fx-text-fill: #2ecc71; -fx-font-size: 11px;"/>
+                                <Label fx:id="paidViolationsLabel" text="0" style="-fx-text-fill: #2ecc71; -fx-font-size: 20px; -fx-font-weight: bold;"/>
+                            </VBox>
+                        </HBox>
+                    </VBox>
 
-            </VBox>
+                    <!-- Progress Bars -->
+                    <Label text="Resolution Rate" style="-fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold;"/>
+                    <ProgressBar fx:id="resolutionProgressBar" prefWidth="250" progress="0.0" style="-fx-accent: #2ecc71;"/>
+
+                    <Label text="Fine Collection Rate" style="-fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold;"/>
+                    <ProgressBar fx:id="fineCollectionProgressBar" prefWidth="250" progress="0.0" style="-fx-accent: #f39c12;"/>
+
+                    <Button fx:id="updateProgressBtn" text="Update Statistics" onAction="#startProgress"
+                            style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+
+                </VBox>
+
+                <!-- RIGHT PANEL - Charts -->
+                <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #2c3e50; -fx-border-radius: 8;">
+
+                    <Label text="Police Reports by Type" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #3498db;"/>
+                    <BarChart fx:id="reportsByTypeChart" prefHeight="200" prefWidth="500">
+                        <xAxis>
+                            <CategoryAxis label="Report Type" />
+                        </xAxis>
+                        <yAxis>
+                            <NumberAxis label="Number of Reports" />
+                        </yAxis>
+                    </BarChart>
+
+                    <Label text="Violations Status Distribution" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #e67e22;"/>
+                    <PieChart fx:id="violationsStatusPieChart" prefHeight="200" prefWidth="400" />
+
+                    <Label text="Monthly Violations Trend" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2ecc71;"/>
+                    <BarChart fx:id="monthlyViolationsChart" prefHeight="200" prefWidth="500">
+                        <xAxis>
+                            <CategoryAxis label="Month" />
+                        </xAxis>
+                        <yAxis>
+                            <NumberAxis label="Number of Violations" />
+                        </yAxis>
+                    </BarChart>
+
+                    <Button fx:id="refreshChartBtn" text="Refresh Charts" onAction="#refreshCharts"
+                            style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+
+                </VBox>
+
+            </SplitPane>
         </Tab>
     </TabPane>
 

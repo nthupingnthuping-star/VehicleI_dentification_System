@@ -3,37 +3,52 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.effect.DropShadow?>
 
 <VBox spacing="10" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="db.vehicleidentificationsystem.controllers.CustomerController" style="-fx-background-color: #2c3e50;">
 
     <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
 
     <!-- MENU BAR -->
-    <MenuBar>
-        <Menu text="File">
-            <MenuItem text="Logout" onAction="#handleLogout"/>
-            <MenuItem text="Exit" onAction="#handleExit"/>
+    <MenuBar style="-fx-background-color: #1a252f;">
+        <Menu text="File" style="-fx-text-fill: white;">
+            <MenuItem text="Logout" onAction="#handleLogout" style="-fx-background-color: #2c3e50; -fx-text-fill: white;"/>
+            <MenuItem text="Exit" onAction="#handleExit" style="-fx-background-color: #2c3e50; -fx-text-fill: white;"/>
         </Menu>
-        <Menu text="Customer">
-            <MenuItem text="My Vehicles" onAction="#loadMyVehicles"/>
-            <MenuItem text="New Query" onAction="#newQuery"/>
-            <MenuItem text="Query History" onAction="#loadQueryHistory"/>
+        <Menu text="Customer" style="-fx-text-fill: white;">
+            <MenuItem text="My Vehicles" onAction="#loadMyVehicles" style="-fx-background-color: #2c3e50; -fx-text-fill: white;"/>
+            <MenuItem text="New Query" onAction="#newQuery" style="-fx-background-color: #2c3e50; -fx-text-fill: white;"/>
+            <MenuItem text="Query History" onAction="#loadQueryHistory" style="-fx-background-color: #2c3e50; -fx-text-fill: white;"/>
         </Menu>
-        <Menu text="Help">
-            <MenuItem text="About" onAction="#handleAbout"/>
+        <Menu text="Help" style="-fx-text-fill: white;">
+            <MenuItem text="About" onAction="#handleAbout" style="-fx-background-color: #2c3e50; -fx-text-fill: white;"/>
         </Menu>
     </MenuBar>
 
-    <Label text="Customer Dashboard" style="-fx-text-fill: white; -fx-font-size: 24px; -fx-font-weight: bold;"/>
+    <Label text="Customer Dashboard" style="-fx-text-fill: #3498db; -fx-font-size: 24px; -fx-font-weight: bold;"/>
 
-    <TabPane>
+    <TabPane tabClosingPolicy="UNAVAILABLE" style="-fx-background-color: #2c3e50;" VBox.vgrow="ALWAYS">
+        <style>
+            .tab-pane .tab-header-area .tab-header-background {
+            -fx-background-color: #1a252f;
+            }
+            .tab-pane .tab {
+            -fx-background-color: #34495e;
+            -fx-text-fill: white;
+            }
+            .tab-pane .tab:selected {
+            -fx-background-color: #3498db;
+            }
+            .tab-pane .tab .tab-label {
+            -fx-text-fill: white;
+            -fx-font-weight: bold;
+            }
+        </style>
+
         <!-- TAB 1: My Vehicles with SCROLLPANE -->
         <Tab text="My Vehicles" closable="false">
-            <VBox spacing="10">
-                <padding><Insets top="10"/></padding>
-                <ScrollPane fitToWidth="true" prefHeight="500">
-                    <TableView fx:id="vehicleTable" prefHeight="600" prefWidth="1000">
+            <VBox spacing="10" style="-fx-padding: 20; -fx-background-color: #2c3e50;" VBox.vgrow="ALWAYS">
+                <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS" style="-fx-background-color: #2c3e50; -fx-border-color: transparent;">
+                    <TableView fx:id="vehicleTable" style="-fx-background-color: #34495e;">
                         <columns>
                             <TableColumn fx:id="colVehicleId" text="Vehicle ID" prefWidth="80"/>
                             <TableColumn fx:id="colRegistration" text="Registration" prefWidth="120"/>
@@ -43,30 +58,38 @@
                         </columns>
                     </TableView>
                 </ScrollPane>
-                <Button fx:id="refreshButton" text="Refresh" onAction="#handleRefresh" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 15; -fx-font-weight: bold;"/>
+                <Button fx:id="refreshButton" text="Refresh" onAction="#handleRefresh"
+                        style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
             </VBox>
         </Tab>
 
         <!-- TAB 2: Submit Query -->
         <Tab text="Submit Query" closable="false">
-            <VBox spacing="10">
-                <padding><Insets top="10"/></padding>
-                <Label text="Select Vehicle:" style="-fx-text-fill: white;"/>
-                <ComboBox fx:id="vehicleCombo" prefWidth="300" promptText="-- Select a Vehicle --"/>
-                <Label text="Send to:" style="-fx-text-fill: white;"/>
-                <ComboBox fx:id="targetRoleCombo" prefWidth="300" promptText="-- Select Recipient --"/>
-                <Label text="Your Question:" style="-fx-text-fill: white;"/>
-                <TextArea fx:id="queryTextArea" prefHeight="150" promptText="Enter your question..."/>
-                <Button fx:id="submitButton" text="Submit Query" onAction="#submitQuery" style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-padding: 8 15; -fx-font-weight: bold;"/>
-            </VBox>
+            <ScrollPane fitToWidth="true" fitToHeight="true" style="-fx-background-color: #2c3e50; -fx-border-color: transparent;">
+                <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #2c3e50;">
+                    <Label text="Select Vehicle:" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
+                    <ComboBox fx:id="vehicleCombo" prefWidth="350" promptText="-- Select a Vehicle --"
+                              style="-fx-background-color: #ecf0f1; -fx-background-radius: 5; -fx-text-fill: #2c3e50; -fx-padding: 5;"/>
+
+                    <Label text="Send to:" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
+                    <ComboBox fx:id="targetRoleCombo" prefWidth="350" promptText="-- Select Recipient --"
+                              style="-fx-background-color: #ecf0f1; -fx-background-radius: 5; -fx-text-fill: #2c3e50; -fx-padding: 5;"/>
+
+                    <Label text="Your Question:" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
+                    <TextArea fx:id="queryTextArea" prefHeight="150" promptText="Enter your question..."
+                              style="-fx-background-color: #ecf0f1; -fx-background-radius: 5; -fx-text-fill: #2c3e50; -fx-padding: 8;"/>
+
+                    <Button fx:id="submitButton" text="Submit Query" onAction="#submitQuery"
+                            style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10 20; -fx-background-radius: 5; -fx-cursor: hand;"/>
+                </VBox>
+            </ScrollPane>
         </Tab>
 
         <!-- TAB 3: Query Responses with SCROLLPANE -->
         <Tab text="Query Responses" closable="false">
-            <VBox spacing="10">
-                <padding><Insets top="10"/></padding>
-                <ScrollPane fitToWidth="true" prefHeight="500">
-                    <TableView fx:id="queryTable" prefHeight="600" prefWidth="1000">
+            <VBox spacing="10" style="-fx-padding: 20; -fx-background-color: #2c3e50;" VBox.vgrow="ALWAYS">
+                <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS" style="-fx-background-color: #2c3e50; -fx-border-color: transparent;">
+                    <TableView fx:id="queryTable" style="-fx-background-color: #34495e;">
                         <columns>
                             <TableColumn fx:id="colQueryDate" text="Date" prefWidth="100"/>
                             <TableColumn fx:id="colTargetRole" text="Sent To" prefWidth="120"/>
@@ -75,31 +98,33 @@
                         </columns>
                     </TableView>
                 </ScrollPane>
-                <Button text="Refresh Queries" onAction="#loadQueryHistory" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-padding: 8 15; -fx-font-weight: bold;"/>
+                <Button text="Refresh Queries" onAction="#loadQueryHistory"
+                        style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
             </VBox>
         </Tab>
 
         <!-- TAB 4: Dashboard Info -->
         <Tab text="Dashboard Info" closable="false">
-            <VBox spacing="15">
-                <padding><Insets top="15" right="15" bottom="15" left="15"/></padding>
+            <VBox spacing="15" style="-fx-padding: 20; -fx-background-color: #2c3e50;" VBox.vgrow="ALWAYS">
 
-                <Label text="Vehicle Updates (ScrollPane)" style="-fx-text-fill: white; -fx-font-size: 14px;"/>
-                <ScrollPane fitToWidth="true" prefHeight="250">
-                    <VBox fx:id="updatesContainer" spacing="5"/>
+                <Label text="Vehicle Updates (ScrollPane)" style="-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;"/>
+                <ScrollPane fitToWidth="true" prefHeight="200" style="-fx-background-color: #34495e; -fx-border-color: #1a252f;">
+                    <VBox fx:id="updatesContainer" spacing="5" style="-fx-padding: 10; -fx-background-color: #34495e;"/>
                 </ScrollPane>
 
-                <Label text="Vehicles (Pagination - 5 per page)" style="-fx-text-fill: white; -fx-font-size: 14px;"/>
+                <Label text="Vehicles (Pagination - 5 per page)" style="-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;"/>
                 <Pagination fx:id="pagination" pageCount="5" maxPageIndicatorCount="5" prefHeight="350"/>
 
-                <Label text="Profile Completion" style="-fx-text-fill: white; -fx-font-size: 14px;"/>
-                <ProgressBar fx:id="progressBar" prefWidth="400" progress="0.0"/>
-                <ProgressIndicator fx:id="progressIndicator" progress="0.0"/>
-                <Button text="Update Progress" onAction="#startProgress" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                <Label text="Profile Completion" style="-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;"/>
+                <ProgressBar fx:id="progressBar" prefWidth="400" progress="0.0" style="-fx-accent: #2ecc71;"/>
+                <ProgressIndicator fx:id="progressIndicator" progress="0.0" style="-fx-progress-color: #2ecc71;"/>
+                <Button fx:id="updateProgressBtn" text="Update Progress" onAction="#startProgress"
+                        style="-fx-background-color: #e67e22; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5; -fx-cursor: hand;"/>
+
+                <Label fx:id="statusLabel" text="Ready" style="-fx-text-fill: #2ecc71; -fx-font-size: 12px; -fx-padding: 5 0 0 0;"/>
+
             </VBox>
         </Tab>
     </TabPane>
-
-    <Label fx:id="statusLabel" text="Ready" style="-fx-text-fill: #bdc3c7; -fx-font-size: 12px;"/>
 
 </VBox>

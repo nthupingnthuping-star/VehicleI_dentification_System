@@ -1,11 +1,15 @@
 package db.vehicleidentificationsystem.controllers;
 
 import javafx.animation.FadeTransition;
+import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
+import javafx.scene.chart.*;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.effect.DropShadow;
@@ -61,12 +65,29 @@ public class PoliceController implements Initializable {
     @FXML private TableColumn<QueryItem, String> colQueryResponse;
     @FXML private TextArea responseArea;
 
+    // Statistics Labels
+    @FXML private Label totalReportsLabel;
+    @FXML private Label totalViolationsLabel;
+    @FXML private Label totalFineAmountLabel;
+    @FXML private Label unpaidViolationsLabel;
+    @FXML private Label paidViolationsLabel;
+
+    // Progress Bars
+    @FXML private ProgressBar resolutionProgressBar;
+    @FXML private ProgressBar fineCollectionProgressBar;
+
+    // Charts
+    @FXML private BarChart<String, Number> reportsByTypeChart;
+    @FXML private PieChart violationsStatusPieChart;
+    @FXML private BarChart<String, Number> monthlyViolationsChart;
+
     // System Info
     @FXML private ProgressBar progressBar;
     @FXML private ProgressIndicator progressIndicator;
     @FXML private VBox reportsContainer;
     @FXML private Pagination pagination;
     @FXML private Label statusLabel;
+    @FXML private Button refreshChartBtn;
 
     // Existing buttons for effects
     @FXML private Button searchBtn;
@@ -114,23 +135,288 @@ public class PoliceController implements Initializable {
         // Load real data into ScrollPane
         loadRealReportsIntoScrollPane();
 
-        // Setup Pagination - removed deprecated CONSTRAINED_RESIZE_POLICY
-        pagination.setPageCount(5);
-        pagination.setMaxPageIndicatorCount(5);
-        pagination.setPageFactory(this::createPaginationPage);
+        // Setup Pagination
+        if (pagination != null) {
+            pagination.setPageCount(5);
+            pagination.setMaxPageIndicatorCount(5);
+            pagination.setPageFactory(this::createPaginationPage);
+        }
 
         // Apply Visual Effects to existing buttons
         applyDropShadowToButtons();
         applyFadeTransitionToButtons();
 
+        // Load all data
         loadOutstandingViolations();
         loadQueries();
-        updateProgress();
+
+        // Load statistics and charts
+        updateStatistics();
+        loadCharts();
+    }
+
+    // ==================== UPDATE STATISTICS ====================
+    private void updateStatistics() {
+        new Thread(() -> {
+            try {
+                int totalReports = 0;
+                int totalViolations = 0;
+                double totalFineAmount = 0;
+                int unpaidViolations = 0;
+                int paidViolations = 0;
+
+                // Get total reports
+                String reportSql = "SELECT COUNT(*) as count FROM police_reports";
+                try (Connection conn = DatabaseConnection.getConnection();
+                     Statement stmt = conn.createStatement();
+                     ResultSet rs = stmt.executeQuery(reportSql)) {
+                    if (rs.next()) totalReports = rs.getInt("count");
+                }
+
+                // Get violations statistics
+                String violationSql = "SELECT status, COUNT(*) as count, SUM(fine_amount) as total FROM violations GROUP BY status";
+                try (Connection conn = DatabaseConnection.getConnection();
+                     Statement stmt = conn.createStatement();
+                     ResultSet rs = stmt.executeQuery(violationSql)) {
+                    while (rs.next()) {
+                        String status = rs.getString("status");
+                        int count = rs.getInt("count");
+                        double total = rs.getDouble("total");
+                        totalViolations += count;
+                        totalFineAmount += total;
+                        if ("Unpaid".equals(status)) unpaidViolations = count;
+                        else if ("Paid".equals(status)) paidViolations = count;
+                    }
+                }
+
+                int finalTotalReports = totalReports;
+                int finalTotalViolations = totalViolations;
+                double finalTotalFineAmount = totalFineAmount;
+                int finalUnpaidViolations = unpaidViolations;
+                int finalPaidViolations = paidViolations;
+
+                // Calculate progress percentages
+                double resolutionProgress = (finalTotalViolations > 0) ? (double) finalPaidViolations / finalTotalViolations : 0;
+                double fineCollectionProgress = (finalTotalFineAmount > 0) ?
+                        (finalTotalFineAmount - getUnpaidFineAmount()) / finalTotalFineAmount : 0;
+
+                double finalResolutionProgress = resolutionProgress;
+                double finalFineCollectionProgress = fineCollectionProgress;
+
+                Platform.runLater(() -> {
+                    if (totalReportsLabel != null) totalReportsLabel.setText(String.valueOf(finalTotalReports));
+                    if (totalViolationsLabel != null) totalViolationsLabel.setText(String.valueOf(finalTotalViolations));
+                    if (totalFineAmountLabel != null) totalFineAmountLabel.setText(String.format("%,.0f M", finalTotalFineAmount));
+                    if (unpaidViolationsLabel != null) unpaidViolationsLabel.setText(String.valueOf(finalUnpaidViolations));
+                    if (paidViolationsLabel != null) paidViolationsLabel.setText(String.valueOf(finalPaidViolations));
+
+                    if (resolutionProgressBar != null) resolutionProgressBar.setProgress(finalResolutionProgress);
+                    if (fineCollectionProgressBar != null) fineCollectionProgressBar.setProgress(finalFineCollectionProgress);
+                    if (progressBar != null) progressBar.setProgress(finalResolutionProgress);
+                    if (progressIndicator != null) progressIndicator.setProgress(finalResolutionProgress);
+
+                    if (statusLabel != null) {
+                        statusLabel.setText(String.format("Resolution Rate: %.1f%% | Total Fines: %,.0f M",
+                                finalResolutionProgress * 100, finalTotalFineAmount));
+                    }
+                });
+            } catch (SQLException e) {
+                Platform.runLater(() -> {
+                    if (statusLabel != null) statusLabel.setText("Error loading statistics: " + e.getMessage());
+                });
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
+    private double getUnpaidFineAmount() {
+        double unpaidAmount = 0;
+        String sql = "SELECT SUM(fine_amount) as total FROM violations WHERE status = 'Unpaid'";
+        try (Connection conn = DatabaseConnection.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            if (rs.next()) unpaidAmount = rs.getDouble("total");
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return unpaidAmount;
+    }
+
+    // ==================== LOAD CHARTS ====================
+    private void loadCharts() {
+        loadReportsByTypeChart();
+        loadViolationsStatusPieChart();
+        loadMonthlyViolationsChart();
+    }
+
+    @FXML
+    private void refreshCharts() {
+        loadCharts();
+        updateStatistics();
+        if (statusLabel != null) statusLabel.setText("Charts and statistics refreshed!");
+    }
+
+    private void loadReportsByTypeChart() {
+        if (reportsByTypeChart == null) return;
+
+        reportsByTypeChart.getData().clear();
+        XYChart.Series<String, Number> series = new XYChart.Series<>();
+        series.setName("Number of Reports");
+
+        String sql = "SELECT report_type, COUNT(*) as count FROM police_reports GROUP BY report_type ORDER BY count DESC";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            while (rs.next()) {
+                String type = rs.getString("report_type");
+                series.getData().add(new XYChart.Data<>(type != null ? type : "Other", rs.getInt("count")));
+            }
+
+            if (series.getData().isEmpty()) {
+                series.getData().add(new XYChart.Data<>("No Data", 0));
+            }
+        } catch (SQLException e) {
+            series.getData().add(new XYChart.Data<>("Error", 0));
+            e.printStackTrace();
+        }
+
+        reportsByTypeChart.getData().add(series);
+        reportsByTypeChart.setTitle("Police Reports by Type");
+    }
+
+    private void loadViolationsStatusPieChart() {
+        if (violationsStatusPieChart == null) return;
+
+        violationsStatusPieChart.getData().clear();
+        ObservableList<PieChart.Data> pieChartData = FXCollections.observableArrayList();
+
+        String sql = "SELECT status, COUNT(*) as count FROM violations GROUP BY status";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            while (rs.next()) {
+                pieChartData.add(new PieChart.Data(rs.getString("status") + " (" + rs.getInt("count") + ")", rs.getInt("count")));
+            }
+
+            if (pieChartData.isEmpty()) {
+                pieChartData.add(new PieChart.Data("No Violations", 1));
+            }
+        } catch (SQLException e) {
+            pieChartData.add(new PieChart.Data("Error", 1));
+            e.printStackTrace();
+        }
+
+        violationsStatusPieChart.setData(pieChartData);
+        violationsStatusPieChart.setTitle("Violations Status");
+    }
+
+    private void loadMonthlyViolationsChart() {
+        if (monthlyViolationsChart == null) return;
+
+        monthlyViolationsChart.getData().clear();
+        XYChart.Series<String, Number> series = new XYChart.Series<>();
+        series.setName("Violations per Month");
+
+        String sql = "SELECT TO_CHAR(violation_date, 'Mon YYYY') as month, COUNT(*) as count " +
+                "FROM violations WHERE violation_date IS NOT NULL " +
+                "GROUP BY TO_CHAR(violation_date, 'Mon YYYY') " +
+                "ORDER BY MIN(violation_date) DESC LIMIT 6";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            while (rs.next()) {
+                series.getData().add(new XYChart.Data<>(rs.getString("month"), rs.getInt("count")));
+            }
+
+            if (series.getData().isEmpty()) {
+                series.getData().add(new XYChart.Data<>("No Data", 0));
+            }
+        } catch (SQLException e) {
+            series.getData().add(new XYChart.Data<>("Error", 0));
+            e.printStackTrace();
+        }
+
+        monthlyViolationsChart.getData().add(series);
+        monthlyViolationsChart.setTitle("Monthly Violations Trend");
+    }
+
+    @FXML
+    private void startProgress() {
+        if (progressBar == null || progressIndicator == null) return;
+
+        progressBar.setProgress(0.0);
+        progressIndicator.setProgress(0.0);
+
+        if (resolutionProgressBar != null) resolutionProgressBar.setProgress(0.0);
+        if (fineCollectionProgressBar != null) fineCollectionProgressBar.setProgress(0.0);
+
+        Thread thread = new Thread(() -> {
+            try {
+                int totalViolations = 0;
+                int paidViolations = 0;
+                double totalFineAmount = 0;
+                double unpaidFineAmount = 0;
+
+                String violationSql = "SELECT status, COUNT(*) as count, SUM(fine_amount) as total FROM violations GROUP BY status";
+                try (Connection conn = DatabaseConnection.getConnection();
+                     Statement stmt = conn.createStatement();
+                     ResultSet rs = stmt.executeQuery(violationSql)) {
+                    while (rs.next()) {
+                        String status = rs.getString("status");
+                        int count = rs.getInt("count");
+                        double total = rs.getDouble("total");
+                        totalViolations += count;
+                        totalFineAmount += total;
+                        if ("Paid".equals(status)) paidViolations = count;
+                        else if ("Unpaid".equals(status)) unpaidFineAmount += total;
+                    }
+                }
+
+                double targetResolution = (totalViolations > 0) ? (double) paidViolations / totalViolations : 0;
+                double targetFineCollection = (totalFineAmount > 0) ? (totalFineAmount - unpaidFineAmount) / totalFineAmount : 0;
+
+                double currentResolution = 0;
+                double currentFineCollection = 0;
+
+                while (currentResolution < targetResolution || currentFineCollection < targetFineCollection) {
+                    currentResolution = Math.min(currentResolution + 0.03, targetResolution);
+                    currentFineCollection = Math.min(currentFineCollection + 0.03, targetFineCollection);
+
+                    double p1 = currentResolution;
+                    double p2 = currentFineCollection;
+
+                    Platform.runLater(() -> {
+                        if (progressBar != null) progressBar.setProgress(p1);
+                        if (progressIndicator != null) progressIndicator.setProgress(p1);
+                        if (resolutionProgressBar != null) resolutionProgressBar.setProgress(p1);
+                        if (fineCollectionProgressBar != null) fineCollectionProgressBar.setProgress(p2);
+                        if (statusLabel != null) statusLabel.setText(String.format("Updating: Resolution %.0f%% | Fine Collection %.0f%%", p1 * 100, p2 * 100));
+                    });
+
+                    try { Thread.sleep(80); } catch (InterruptedException e) { break; }
+                }
+
+                Platform.runLater(() -> {
+                    updateStatistics();
+                    loadCharts();
+                    loadRealReportsIntoScrollPane();
+                    if (statusLabel != null) statusLabel.setText("Statistics updated successfully!");
+                });
+
+            } catch (SQLException e) {
+                Platform.runLater(() -> {
+                    if (statusLabel != null) statusLabel.setText("Error: " + e.getMessage());
+                });
+            }
+        });
+        thread.start();
     }
 
     // ==================== DROP SHADOW EFFECT ON EXISTING BUTTONS ====================
     private void applyDropShadowToButtons() {
-        // DropShadow on Search button
         if (searchBtn != null) {
             DropShadow shadow = new DropShadow();
             shadow.setRadius(10);
@@ -150,7 +436,6 @@ public class PoliceController implements Initializable {
             searchBtn.setOnMouseExited(e -> searchBtn.setEffect(shadow));
         }
 
-        // DropShadow on Add Report button
         if (addReportBtn != null) {
             DropShadow shadow = new DropShadow();
             shadow.setRadius(10);
@@ -170,7 +455,6 @@ public class PoliceController implements Initializable {
             addReportBtn.setOnMouseExited(e -> addReportBtn.setEffect(shadow));
         }
 
-        // DropShadow on Add Violation button
         if (addViolationBtn != null) {
             DropShadow shadow = new DropShadow();
             shadow.setRadius(10);
@@ -190,7 +474,6 @@ public class PoliceController implements Initializable {
             addViolationBtn.setOnMouseExited(e -> addViolationBtn.setEffect(shadow));
         }
 
-        // DropShadow on Mark as Paid button
         if (markAsPaidBtn != null) {
             DropShadow shadow = new DropShadow();
             shadow.setRadius(10);
@@ -210,7 +493,6 @@ public class PoliceController implements Initializable {
             markAsPaidBtn.setOnMouseExited(e -> markAsPaidBtn.setEffect(shadow));
         }
 
-        // DropShadow on Send Response button
         if (sendResponseBtn != null) {
             DropShadow shadow = new DropShadow();
             shadow.setRadius(10);
@@ -233,7 +515,6 @@ public class PoliceController implements Initializable {
 
     // ==================== FADE TRANSITION ON EXISTING BUTTONS ====================
     private void applyFadeTransitionToButtons() {
-        // FadeTransition on Refresh Queries button
         if (refreshQueriesBtn != null) {
             FadeTransition ft = new FadeTransition(Duration.seconds(1.2), refreshQueriesBtn);
             ft.setFromValue(1.0);
@@ -249,7 +530,6 @@ public class PoliceController implements Initializable {
             refreshQueriesBtn.setOnMouseExited(e -> ft.play());
         }
 
-        // FadeTransition on Update Progress button
         if (updateProgressBtn != null) {
             FadeTransition ft = new FadeTransition(Duration.seconds(1.2), updateProgressBtn);
             ft.setFromValue(1.0);
@@ -278,12 +558,6 @@ public class PoliceController implements Initializable {
                 String item = rs.getInt("id") + " - " + rs.getString("registration_number");
                 reportVehicleCombo.getItems().add(item);
                 violationVehicleCombo.getItems().add(item);
-            }
-            if (reportVehicleCombo.getItems().isEmpty()) {
-                reportVehicleCombo.getItems().add("1 - ABC123 (Demo)");
-                reportVehicleCombo.getItems().add("2 - XYZ789 (Demo)");
-                violationVehicleCombo.getItems().add("1 - ABC123 (Demo)");
-                violationVehicleCombo.getItems().add("2 - XYZ789 (Demo)");
             }
         } catch (SQLException e) {
             if (statusLabel != null) statusLabel.setText("Error loading vehicles: " + e.getMessage());
@@ -360,7 +634,7 @@ public class PoliceController implements Initializable {
         typeCol.setCellValueFactory(cellData ->
                 new javafx.beans.property.SimpleStringProperty(cellData.getValue().getViolationType()));
 
-        TableColumn<ViolationItem, Double> fineCol = new TableColumn<>("Fine (KES)");
+        TableColumn<ViolationItem, Double> fineCol = new TableColumn<>("Fine (M)");
         fineCol.setPrefWidth(120);
         fineCol.setCellValueFactory(cellData ->
                 new javafx.beans.property.SimpleDoubleProperty(cellData.getValue().getFineAmount()).asObject());
@@ -396,57 +670,6 @@ public class PoliceController implements Initializable {
 
         vbox.getChildren().add(table);
         return vbox;
-    }
-
-    private void updateProgress() {
-        int violationCount = 0;
-        try (Connection conn = DatabaseConnection.getConnection();
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM violations WHERE status = 'Unpaid'")) {
-            if (rs.next()) violationCount = rs.getInt(1);
-        } catch (SQLException e) {
-            if (statusLabel != null) statusLabel.setText("Error loading progress: " + e.getMessage());
-        }
-
-        double progress = Math.min(violationCount / 20.0, 1.0);
-        double finalProgress = progress;
-        int finalCount = violationCount;
-        javafx.application.Platform.runLater(() -> {
-            if (progressBar != null) progressBar.setProgress(finalProgress);
-            if (progressIndicator != null) progressIndicator.setProgress(finalProgress);
-            if (statusLabel != null) statusLabel.setText(String.format("Crime resolution: %.0f%% (%d outstanding violations)", finalProgress * 100, finalCount));
-        });
-    }
-
-    @FXML
-    private void startProgress() {
-        if (progressBar == null || progressIndicator == null) return;
-
-        progressBar.setProgress(0.0);
-        progressIndicator.setProgress(0.0);
-
-        Thread thread = new Thread(() -> {
-            double progress = 0.0;
-            while (progress < 1.0) {
-                progress += 0.02;
-                double p = progress;
-                javafx.application.Platform.runLater(() -> {
-                    if (progressBar != null) progressBar.setProgress(p);
-                    if (progressIndicator != null) progressIndicator.setProgress(p);
-                    if (statusLabel != null) statusLabel.setText("Loading statistics: " + String.format("%.0f", p * 100) + "%");
-                });
-                try { Thread.sleep(80); } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    break;
-                }
-            }
-            javafx.application.Platform.runLater(() -> {
-                if (statusLabel != null) statusLabel.setText("Statistics updated!");
-                updateProgress();
-                loadRealReportsIntoScrollPane();
-            });
-        });
-        thread.start();
     }
 
     public void setCurrentUserId(int userId) {
@@ -512,6 +735,8 @@ public class PoliceController implements Initializable {
             reportDescriptionArea.clear();
             reportTypeCombo.setValue(null);
             loadRealReportsIntoScrollPane();
+            updateStatistics();
+            loadCharts();
         } catch (SQLException e) {
             if (statusLabel != null) statusLabel.setText("Error: " + e.getMessage());
         }
@@ -549,8 +774,9 @@ public class PoliceController implements Initializable {
             violationTypeField.clear();
             fineAmountField.clear();
             loadOutstandingViolations();
-            pagination.setPageFactory(this::createPaginationPage);
-            updateProgress();
+            if (pagination != null) pagination.setPageFactory(this::createPaginationPage);
+            updateStatistics();
+            loadCharts();
         } catch (SQLException e) {
             if (statusLabel != null) statusLabel.setText("Error: " + e.getMessage());
         }
@@ -575,7 +801,7 @@ public class PoliceController implements Initializable {
                 violationsTable.getItems().add(item);
             }
             if (statusLabel != null) statusLabel.setText("Loaded " + violationsTable.getItems().size() + " outstanding violations.");
-            updateProgress();
+            updateStatistics();
         } catch (SQLException e) {
             if (statusLabel != null) statusLabel.setText("DB error: " + e.getMessage());
         }
@@ -595,8 +821,9 @@ public class PoliceController implements Initializable {
             pstmt.executeUpdate();
             if (statusLabel != null) statusLabel.setText("Violation #" + selected.getViolationId() + " marked as paid.");
             loadOutstandingViolations();
-            pagination.setPageFactory(this::createPaginationPage);
-            updateProgress();
+            if (pagination != null) pagination.setPageFactory(this::createPaginationPage);
+            updateStatistics();
+            loadCharts();
         } catch (SQLException e) {
             if (statusLabel != null) statusLabel.setText("Error: " + e.getMessage());
         }
@@ -658,8 +885,9 @@ public class PoliceController implements Initializable {
         loadOutstandingViolations();
         loadQueries();
         loadRealReportsIntoScrollPane();
-        pagination.setPageFactory(this::createPaginationPage);
-        updateProgress();
+        if (pagination != null) pagination.setPageFactory(this::createPaginationPage);
+        updateStatistics();
+        loadCharts();
         if (statusLabel != null) statusLabel.setText("All data refreshed!");
     }
 
@@ -680,7 +908,18 @@ public class PoliceController implements Initializable {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("About");
         alert.setHeaderText("Vehicle Identification System");
-        alert.setContentText("Police Dashboard v2.0\n\nFeatures:\n✓ Vehicle dropdowns for reports and violations\n✓ TableView for vehicles, violations, queries\n✓ ScrollPane with real police reports\n✓ Pagination for violations (5 per page)\n✓ Progress Bar & Progress Indicator\n✓ DropShadow Effect on: Search, Add Report, Add Violation, Mark as Paid, Send Response\n✓ FadeTransition Effect on: Refresh Queries, Update Progress");
+        alert.setContentText("Police Dashboard v2.0\n\nFeatures:\n" +
+                "✓ Vehicle dropdowns for reports and violations\n" +
+                "✓ TableView for vehicles, violations, queries\n" +
+                "✓ ScrollPane with real police reports\n" +
+                "✓ Pagination for violations (5 per page)\n" +
+                "✓ Statistics Cards with Progress Bars\n" +
+                "✓ Bar Chart: Police Reports by Type\n" +
+                "✓ Pie Chart: Violations Status Distribution\n" +
+                "✓ Bar Chart: Monthly Violations Trend\n" +
+                "✓ Currency: Maloti (M)\n" +
+                "✓ DropShadow Effect on buttons\n" +
+                "✓ FadeTransition Effect on refresh buttons");
         alert.showAndWait();
     }
 

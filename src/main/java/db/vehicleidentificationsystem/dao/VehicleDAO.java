@@ -25,10 +25,17 @@ public class VehicleDAO {
                 vehicle.setMake(rs.getString("make"));
                 vehicle.setModel(rs.getString("model"));
                 vehicle.setYear(rs.getInt("year"));
-                vehicle.setOwnerId(rs.getInt("owner_id"));
+
+                // Handle null owner_id
+                int ownerId = rs.getInt("owner_id");
+                if (rs.wasNull()) {
+                    vehicle.setOwnerId(null);
+                } else {
+                    vehicle.setOwnerId(ownerId);
+                }
+
                 vehicle.setOwnerName(rs.getString("owner_name"));
                 vehicles.add(vehicle);
-                System.out.println("Loaded vehicle: " + vehicle.getRegistrationNumber());
             }
             System.out.println("✅ Loaded " + vehicles.size() + " vehicles");
         } catch (SQLException e) {
@@ -69,7 +76,8 @@ public class VehicleDAO {
     }
 
     public boolean addVehicle(Vehicle vehicle) {
-        String sql = "INSERT INTO vehicles (registration_number, make, model, year, owner_id) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO vehicles (registration_number, make, model, year, owner_id, created_at) " +
+                "VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)";
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -78,7 +86,13 @@ public class VehicleDAO {
             pstmt.setString(2, vehicle.getMake());
             pstmt.setString(3, vehicle.getModel());
             pstmt.setInt(4, vehicle.getYear());
-            pstmt.setInt(5, vehicle.getOwnerId());
+
+            // Handle null owner_id
+            if (vehicle.getOwnerId() != null && vehicle.getOwnerId() > 0) {
+                pstmt.setInt(5, vehicle.getOwnerId());
+            } else {
+                pstmt.setNull(5, Types.INTEGER);
+            }
 
             int result = pstmt.executeUpdate();
             System.out.println("✅ Vehicle added: " + vehicle.getRegistrationNumber());
@@ -100,7 +114,14 @@ public class VehicleDAO {
             pstmt.setString(2, vehicle.getMake());
             pstmt.setString(3, vehicle.getModel());
             pstmt.setInt(4, vehicle.getYear());
-            pstmt.setInt(5, vehicle.getOwnerId());
+
+            // Handle null owner_id
+            if (vehicle.getOwnerId() != null && vehicle.getOwnerId() > 0) {
+                pstmt.setInt(5, vehicle.getOwnerId());
+            } else {
+                pstmt.setNull(5, Types.INTEGER);
+            }
+
             pstmt.setInt(6, vehicle.getId());
 
             int result = pstmt.executeUpdate();

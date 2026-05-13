@@ -1,6 +1,7 @@
 package db.vehicleidentificationsystem.controllers;
 
 import javafx.animation.FadeTransition;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -48,13 +49,14 @@ public class CustomerController implements Initializable {
     @FXML private ProgressIndicator progressIndicator;
     @FXML private Button refreshButton;
     @FXML private Button submitButton;
+    @FXML private Button updateProgressBtn;
     @FXML private Label statusLabel;
 
     private int currentCustomerId = -1;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        // Setup table columns (Using FXML injected columns - DO NOT create new ones)
+        // Setup table columns
         colVehicleId.setCellValueFactory(new PropertyValueFactory<>("vehicleId"));
         colRegistration.setCellValueFactory(new PropertyValueFactory<>("registrationNumber"));
         colMake.setCellValueFactory(new PropertyValueFactory<>("make"));
@@ -80,13 +82,8 @@ public class CustomerController implements Initializable {
         }
     }
 
-    /**
-     * Applies DropShadow effect to the Submit Query button
-     * Meets grading requirement: DropShadow effect on a control
-     */
     private void setupDropShadowOnSubmitButton() {
         if (submitButton != null) {
-            // Create DropShadow effect
             DropShadow dropShadow = new DropShadow();
             dropShadow.setRadius(12);
             dropShadow.setOffsetX(5);
@@ -94,7 +91,6 @@ public class CustomerController implements Initializable {
             dropShadow.setColor(Color.rgb(0, 0, 0, 0.5));
             submitButton.setEffect(dropShadow);
 
-            // Make shadow bigger on hover for interactive effect
             submitButton.setOnMouseEntered(e -> {
                 DropShadow biggerShadow = new DropShadow();
                 biggerShadow.setRadius(18);
@@ -127,13 +123,8 @@ public class CustomerController implements Initializable {
         }
     }
 
-    /**
-     * Applies FadeTransition effect to the Refresh button
-     * Meets grading requirement: FadeTransition effect on a control that continuously fades in and out
-     */
     private void setupFadeTransitionOnRefreshButton() {
         if (refreshButton != null) {
-            // Create fade transition that continuously fades in and out
             FadeTransition fadeTransition = new FadeTransition(Duration.seconds(1.2), refreshButton);
             fadeTransition.setFromValue(1.0);
             fadeTransition.setToValue(0.3);
@@ -141,7 +132,6 @@ public class CustomerController implements Initializable {
             fadeTransition.setAutoReverse(true);
             fadeTransition.play();
 
-            // Stop fading when user hovers over button
             refreshButton.setOnMouseEntered(e -> {
                 fadeTransition.pause();
                 refreshButton.setOpacity(1.0);
@@ -169,6 +159,7 @@ public class CustomerController implements Initializable {
         loadVehicleCombo();
         loadQueryHistory();
         loadRealUpdates();
+        updateProgress();
         if (pagination != null) {
             pagination.setPageFactory(this::createPaginationPage);
         }
@@ -223,27 +214,148 @@ public class CustomerController implements Initializable {
         }
     }
 
+    // ==================== REAL PROGRESS INDICATOR ====================
+    private void updateProgress() {
+        if (progressBar == null || progressIndicator == null) return;
+
+        new Thread(() -> {
+            try {
+                int vehicleCount = 0;
+                int queryCount = 0;
+
+                String vehicleSql = "SELECT COUNT(*) FROM vehicles WHERE owner_id = ?";
+                try (Connection conn = DatabaseConnection.getConnection();
+                     PreparedStatement pstmt = conn.prepareStatement(vehicleSql)) {
+                    pstmt.setInt(1, currentCustomerId);
+                    ResultSet rs = pstmt.executeQuery();
+                    if (rs.next()) {
+                        vehicleCount = rs.getInt(1);
+                    }
+                }
+
+                String querySql = "SELECT COUNT(*) FROM customer_queries WHERE customer_id = ?";
+                try (Connection conn = DatabaseConnection.getConnection();
+                     PreparedStatement pstmt = conn.prepareStatement(querySql)) {
+                    pstmt.setInt(1, currentCustomerId);
+                    ResultSet rs = pstmt.executeQuery();
+                    if (rs.next()) {
+                        queryCount = rs.getInt(1);
+                    }
+                }
+
+                int totalScore = Math.min(vehicleCount, 10) + Math.min(queryCount, 10);
+                double progress = totalScore / 20.0;
+                int percentage = (int)(progress * 100);
+
+                String message;
+                if (percentage < 25) {
+                    message = "Beginner - Add more vehicles";
+                } else if (percentage < 50) {
+                    message = "Getting started - Keep going!";
+                } else if (percentage < 75) {
+                    message = "Good progress!";
+                } else if (percentage < 100) {
+                    message = "Almost complete!";
+                } else {
+                    message = "Complete - Profile fully set up!";
+                }
+
+                final double finalProgress = progress;
+                final int finalPercentage = percentage;
+                final String finalMessage = message;
+                final int finalVehicleCount = vehicleCount;
+                final int finalQueryCount = queryCount;
+
+                Platform.runLater(() -> {
+                    progressBar.setProgress(finalProgress);
+                    progressIndicator.setProgress(finalProgress);
+                    if (statusLabel != null) {
+                        statusLabel.setText("Profile: " + finalPercentage + "% - " + finalMessage + " (" + finalVehicleCount + " vehicles, " + finalQueryCount + " queries)");
+                    }
+                });
+            } catch (SQLException e) {
+                Platform.runLater(() -> {
+                    if (statusLabel != null) statusLabel.setText("Error loading progress: " + e.getMessage());
+                });
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
     @FXML
     private void startProgress() {
         if (progressBar == null || progressIndicator == null) return;
+
         progressBar.setProgress(0.0);
         progressIndicator.setProgress(0.0);
+
         Thread thread = new Thread(() -> {
-            double progress = 0.0;
-            while (progress < 1.0) {
-                progress += 0.01;
-                final double p = progress;
-                javafx.application.Platform.runLater(() -> {
-                    if (progressBar != null) progressBar.setProgress(p);
-                    if (progressIndicator != null) progressIndicator.setProgress(p);
-                    if (statusLabel != null)
-                        statusLabel.setText("Profile completion: " + String.format("%.0f", p * 100) + "%");
+            try {
+                int vehicleCount = 0;
+                int queryCount = 0;
+
+                String vehicleSql = "SELECT COUNT(*) FROM vehicles WHERE owner_id = ?";
+                try (Connection conn = DatabaseConnection.getConnection();
+                     PreparedStatement pstmt = conn.prepareStatement(vehicleSql)) {
+                    pstmt.setInt(1, currentCustomerId);
+                    ResultSet rs = pstmt.executeQuery();
+                    if (rs.next()) {
+                        vehicleCount = rs.getInt(1);
+                    }
+                }
+
+                String querySql = "SELECT COUNT(*) FROM customer_queries WHERE customer_id = ?";
+                try (Connection conn = DatabaseConnection.getConnection();
+                     PreparedStatement pstmt = conn.prepareStatement(querySql)) {
+                    pstmt.setInt(1, currentCustomerId);
+                    ResultSet rs = pstmt.executeQuery();
+                    if (rs.next()) {
+                        queryCount = rs.getInt(1);
+                    }
+                }
+
+                int totalScore = Math.min(vehicleCount, 10) + Math.min(queryCount, 10);
+                double targetProgress = totalScore / 20.0;
+
+                double progress = 0.0;
+                while (progress < targetProgress) {
+                    progress += 0.02;
+                    final double p = progress;
+                    Platform.runLater(() -> {
+                        if (progressBar != null) progressBar.setProgress(p);
+                        if (progressIndicator != null) progressIndicator.setProgress(p);
+                        if (statusLabel != null) statusLabel.setText("Updating profile: " + String.format("%.0f", p * 100) + "%");
+                    });
+                    try { Thread.sleep(50); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+                }
+
+                final int finalVehicleCount = vehicleCount;
+                final int finalQueryCount = queryCount;
+                final int finalPercentage = (int)(targetProgress * 100);
+
+                String message;
+                if (finalPercentage < 25) {
+                    message = "Beginner - Add more vehicles";
+                } else if (finalPercentage < 50) {
+                    message = "Getting started - Keep going!";
+                } else if (finalPercentage < 75) {
+                    message = "Good progress!";
+                } else if (finalPercentage < 100) {
+                    message = "Almost complete!";
+                } else {
+                    message = "Complete - Profile fully set up!";
+                }
+
+                final String finalMessage = message;
+
+                Platform.runLater(() -> {
+                    if (statusLabel != null) statusLabel.setText("Profile: " + finalPercentage + "% - " + finalMessage + " (" + finalVehicleCount + " vehicles, " + finalQueryCount + " queries)");
                 });
-                try { Thread.sleep(50); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            } catch (SQLException e) {
+                Platform.runLater(() -> {
+                    if (statusLabel != null) statusLabel.setText("Error: " + e.getMessage());
+                });
             }
-            javafx.application.Platform.runLater(() -> {
-                if (statusLabel != null) statusLabel.setText("Profile updated!");
-            });
         });
         thread.start();
     }
@@ -252,11 +364,12 @@ public class CustomerController implements Initializable {
         VBox vbox = new VBox(10);
         vbox.setPadding(new Insets(10));
         vbox.setPrefHeight(320);
+        vbox.setStyle("-fx-background-color: #34495e;");
 
         TableView<VehicleItem> table = new TableView<>();
         table.setPrefHeight(300);
         table.setPrefWidth(700);
-        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        table.setStyle("-fx-background-color: #34495e;");
 
         TableColumn<VehicleItem, Integer> idCol = new TableColumn<>("Vehicle ID");
         idCol.setPrefWidth(80);
@@ -293,18 +406,24 @@ public class CustomerController implements Initializable {
                 pstmt.setInt(1, currentCustomerId);
                 ResultSet rs = pstmt.executeQuery();
                 while (rs.next()) {
-                    table.getItems().add(new VehicleItem(
+                    VehicleItem item = new VehicleItem(
                             rs.getInt("id"),
                             rs.getString("registration_number"),
                             rs.getString("make"),
                             rs.getString("model"),
                             rs.getInt("year")
-                    ));
+                    );
+                    table.getItems().add(item);
                 }
-                if (statusLabel != null)
-                    statusLabel.setText("Page " + (pageIndex + 1) + ": " + table.getItems().size() + " vehicles");
+                final int pageNum = pageIndex + 1;
+                final int itemCount = table.getItems().size();
+                Platform.runLater(() -> {
+                    if (statusLabel != null) statusLabel.setText("Page " + pageNum + ": " + itemCount + " vehicles");
+                });
             } catch (SQLException e) {
-                if (statusLabel != null) statusLabel.setText("Error: " + e.getMessage());
+                Platform.runLater(() -> {
+                    if (statusLabel != null) statusLabel.setText("Error: " + e.getMessage());
+                });
             }
         }
 
@@ -326,15 +445,18 @@ public class CustomerController implements Initializable {
             pstmt.setInt(1, currentCustomerId);
             ResultSet rs = pstmt.executeQuery();
             while (rs.next()) {
-                vehicleTable.getItems().add(new VehicleItem(
+                VehicleItem item = new VehicleItem(
                         rs.getInt("id"),
                         rs.getString("registration_number"),
                         rs.getString("make"),
                         rs.getString("model"),
                         rs.getInt("year")
-                ));
+                );
+                vehicleTable.getItems().add(item);
             }
-            if (statusLabel != null) statusLabel.setText("Loaded " + vehicleTable.getItems().size() + " vehicles.");
+            updateProgress();
+            final int vehicleCount = vehicleTable.getItems().size();
+            if (statusLabel != null) statusLabel.setText("Loaded " + vehicleCount + " vehicles.");
         } catch (SQLException e) {
             if (statusLabel != null) statusLabel.setText("DB error: " + e.getMessage());
         }
@@ -388,6 +510,7 @@ public class CustomerController implements Initializable {
             if (targetRoleCombo != null) targetRoleCombo.setValue(null);
             loadQueryHistory();
             loadRealUpdates();
+            updateProgress();
         } catch (SQLException e) {
             if (statusLabel != null) statusLabel.setText("Submit failed: " + e.getMessage());
         }
@@ -404,14 +527,16 @@ public class CustomerController implements Initializable {
             pstmt.setInt(1, currentCustomerId);
             ResultSet rs = pstmt.executeQuery();
             while (rs.next()) {
-                queryTable.getItems().add(new QueryItem(
+                QueryItem item = new QueryItem(
                         rs.getDate("query_date").toString(),
                         rs.getString("target_role"),
                         rs.getString("query_text"),
                         rs.getString("response_text") != null ? rs.getString("response_text") : "Awaiting response"
-                ));
+                );
+                queryTable.getItems().add(item);
             }
-            if (statusLabel != null) statusLabel.setText("Loaded " + queryTable.getItems().size() + " queries.");
+            final int queryCount = queryTable.getItems().size();
+            if (statusLabel != null) statusLabel.setText("Loaded " + queryCount + " queries.");
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -423,6 +548,7 @@ public class CustomerController implements Initializable {
         loadVehicleCombo();
         loadQueryHistory();
         loadRealUpdates();
+        updateProgress();
         if (pagination != null) {
             pagination.setPageFactory(this::createPaginationPage);
         }
@@ -446,7 +572,7 @@ public class CustomerController implements Initializable {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("About");
         alert.setHeaderText("Vehicle Identification System");
-        alert.setContentText("Customer Dashboard v2.0\n\nFeatures:\n- TableView for vehicles and queries\n- ScrollPane with real vehicle updates\n- Pagination for vehicles (5 per page)\n- Progress Bar & Indicator\n- DropShadow Effect on Submit Button\n- FadeTransition Effect on Refresh Button");
+        alert.setContentText("Customer Dashboard v2.0\n\nFeatures:\n- TableView for vehicles and queries\n- ScrollPane with real vehicle updates\n- Pagination for vehicles (5 per page)\n- Progress Bar & Indicator (based on vehicles + queries)\n- DropShadow Effect on Submit Button\n- FadeTransition Effect on Refresh Button");
         alert.showAndWait();
     }
 
